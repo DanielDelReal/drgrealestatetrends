@@ -474,6 +474,15 @@
     const rUnemp = rateDelta(e.unemployment);
     const rCAUnemp = rateDelta(e.caUnemployment);
 
+    // Mortgage spread: 30yr minus 10yr Treasury in basis points
+    const spreadArr = e.thirtyYr.map((v, i) => Math.round((v - (e.tenYrTreas[i] ?? v)) * 100));
+    const spreadCurrent = last(spreadArr);
+    const spreadPrev = prev(spreadArr);
+    const spreadDiff = spreadCurrent - spreadPrev;
+    const spreadDir = spreadDiff > 0 ? 'up' : spreadDiff < 0 ? 'down' : 'flat';
+    const spreadSym = spreadDiff > 0 ? '▲' : spreadDiff < 0 ? '▼' : '—';
+    const spreadDeltaLabel = `${spreadSym} ${Math.abs(spreadDiff)}bps MoM`;
+
     html += `<div class="re-kpi-bar">
       <div class="re-kpi-group">
         <div class="re-kpi-group-label">Mortgage Rates</div>
@@ -492,6 +501,11 @@
             <div class="re-kpi-label">10-Yr Treasury</div>
             <div class="re-kpi-value">${last(e.tenYrTreas)}%</div>
             <div class="re-kpi-delta ${rTreas.dir}">${rTreas.label}</div>
+          </div>
+          <div class="re-kpi-cell re-kpi-cell--spread">
+            <div class="re-kpi-label">30yr Spread vs 10yr</div>
+            <div class="re-kpi-value re-kpi-spread-val">${spreadCurrent}<span class="re-kpi-spread-unit">bps</span></div>
+            <div class="re-kpi-delta ${spreadDir}">${spreadDeltaLabel}</div>
           </div>
         </div>
       </div>
@@ -603,6 +617,50 @@
     });
 
     html += `</tbody></table></div>`;
+
+    // ─── Data Sources footnote panel ───────────────────────────────────────────
+    const sourcesData = [
+      { series: 'MORTGAGE30US', label: '30-Yr Fixed Mortgage', agency: 'Freddie Mac PMMS via FRED', freq: 'Weekly (Thursdays)', link: 'https://fred.stlouisfed.org/series/MORTGAGE30US' },
+      { series: 'MORTGAGE15US', label: '15-Yr Fixed Mortgage', agency: 'Freddie Mac PMMS via FRED', freq: 'Weekly (Thursdays)', link: 'https://fred.stlouisfed.org/series/MORTGAGE15US' },
+      { series: '—',            label: '20-Yr Fixed (Estimated)', agency: 'Midpoint of 30yr &amp; 15yr', freq: 'Derived — no published series', link: '' },
+      { series: 'DGS10',        label: '10-Yr Treasury Yield', agency: 'U.S. Treasury via FRED', freq: 'Daily', link: 'https://fred.stlouisfed.org/series/DGS10' },
+      { series: 'FEDFUNDS',     label: 'Federal Funds Rate', agency: 'Federal Reserve via FRED', freq: 'Monthly', link: 'https://fred.stlouisfed.org/series/FEDFUNDS' },
+      { series: 'CUUR0000SA0',  label: 'CPI-U All Items (YoY %)', agency: 'Bureau of Labor Statistics', freq: 'Monthly (mid-month)', link: 'https://www.bls.gov/cpi/' },
+      { series: 'CES0000000001',label: 'U.S. Nonfarm Payrolls', agency: 'Bureau of Labor Statistics', freq: 'Monthly (first Friday)', link: 'https://www.bls.gov/ces/' },
+      { series: 'LNS14000000',  label: 'U.S. Unemployment Rate', agency: 'Bureau of Labor Statistics', freq: 'Monthly (first Friday)', link: 'https://www.bls.gov/cps/' },
+      { series: 'LASST060000000000003', label: 'California Unemployment Rate', agency: 'BLS / CA EDD', freq: 'Monthly (3-4 week lag)', link: 'https://www.bls.gov/lau/' },
+    ];
+
+    html += `<details class="re-sources-panel">
+      <summary class="re-sources-summary">
+        <span class="re-sources-icon">&#9432;</span>
+        Data Sources &amp; Update Frequencies
+        <span class="re-sources-chevron">&#9660;</span>
+      </summary>
+      <div class="re-sources-body">
+        <table class="re-sources-table">
+          <thead>
+            <tr>
+              <th>Series ID</th>
+              <th>Metric</th>
+              <th>Source Agency</th>
+              <th>Update Frequency</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sourcesData.map(s => `
+            <tr>
+              <td class="re-src-series">${s.link ? `<a href="${s.link}" target="_blank" rel="noopener">${s.series}</a>` : s.series}</td>
+              <td>${s.label}</td>
+              <td>${s.agency}</td>
+              <td>${s.freq}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <p class="re-sources-note">All data is fetched live from FRED (St. Louis Federal Reserve) and BLS Public API each time this tab loads. FRED data requires a free API key registered at <a href="https://fredaccount.stlouisfed.org/apikeys" target="_blank" rel="noopener">fredaccount.stlouisfed.org</a>. BLS data is publicly accessible without a key (25 requests/day per IP).</p>
+      </div>
+    </details>`;
+
     app.innerHTML = html;
 
     // Wire the Refresh button

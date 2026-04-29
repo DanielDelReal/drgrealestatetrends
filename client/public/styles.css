@@ -504,6 +504,95 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* Spread KPI cell — amber accent to distinguish from rate cells */
+.re-kpi-cell--spread {
+  border-left: 2px solid #D97706;
+  padding-left: 10px;
+  margin-left: 4px;
+}
+.re-kpi-spread-val {
+  color: #D97706 !important;
+}
+.re-kpi-spread-unit {
+  font-size: 0.65em;
+  font-weight: 400;
+  margin-left: 2px;
+  color: var(--ink-light);
+}
+/* ─── Data Sources footnote panel ─────────────────────────────────────────── */
+.re-sources-panel {
+  margin-top: 20px;
+  border: 1px solid var(--rule);
+  background: #FAFAF8;
+}
+.re-sources-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  list-style: none;
+  user-select: none;
+}
+.re-sources-summary::-webkit-details-marker { display: none; }
+.re-sources-summary:hover { color: var(--ink); }
+.re-sources-icon {
+  font-size: 0.85rem;
+  color: var(--sj);
+}
+.re-sources-chevron {
+  margin-left: auto;
+  font-size: 0.6rem;
+  transition: transform 0.2s;
+}
+details[open] .re-sources-chevron { transform: rotate(180deg); }
+.re-sources-body {
+  padding: 12px 14px 16px;
+  border-top: 1px solid var(--rule);
+}
+.re-sources-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+.re-sources-table th {
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 8px 4px 0;
+}
+.re-sources-table td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid #EDE8E0;
+  color: var(--ink);
+  vertical-align: top;
+}
+.re-src-series a {
+  color: var(--sj);
+  text-decoration: none;
+  font-weight: 600;
+}
+.re-src-series a:hover { text-decoration: underline; }
+.re-sources-note {
+  font-size: 0.68rem;
+  color: var(--ink-light);
+  line-height: 1.5;
+  margin: 0;
+}
+.re-sources-note a { color: var(--sj); }
+
 /* Make section-header flex so the refresh button can push to the right */
 .section-header {
   display: flex;
