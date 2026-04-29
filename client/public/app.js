@@ -165,10 +165,27 @@
     const spread = mp - mlp;
     const spreadLabel = spread >= 0 ? `+$${spread}K above list` : `-$${Math.abs(spread)}K below list`;
 
-    function metric(label, value, deltaStr, dir) {
+    // Build a tiny 60×20 SVG sparkline from an array of numbers
+    function sparkline(arr, color) {
+      if (!arr || arr.length < 2) return '';
+      const vals = arr.slice(-15); // last 15 months
+      const mn = Math.min(...vals), mx = Math.max(...vals);
+      const range = mx - mn || 1;
+      const W = 60, H = 20, pad = 1;
+      const pts = vals.map((v, i) => {
+        const x = pad + (i / (vals.length - 1)) * (W - 2 * pad);
+        const y = H - pad - ((v - mn) / range) * (H - 2 * pad);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `<svg class="lmh-sparkline" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+    const spColor = colorClass === 'stan' ? 'var(--stan)' : 'var(--sj)';
+
+    function metric(label, value, deltaStr, dir, arr) {
       return `<div class="lmh-metric">
         <div class="lmh-metric-label">${label}</div>
         <div class="lmh-metric-value">${value}</div>
+        ${arr ? sparkline(arr, spColor) : ''}
         <div class="lmh-metric-delta ${dir}">${deltaStr}</div>
       </div>`;
     }
@@ -181,31 +198,31 @@
       </div>
       <div class="lmh-row-label">Pricing &amp; Supply</div>
       <div class="lmh-metrics">
-        ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir)}
+        ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir, data.medianPrice)}
         ${divider()}
-        ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir)}
+        ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir, data.medianListPrice)}
         ${divider()}
-        ${metric('Sale vs List', spreadLabel, '', 'flat')}
+        ${metric('Sale vs List', spreadLabel, '', 'flat', null)}
         ${divider()}
-        ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir)}
+        ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir, data.activeInv)}
         ${divider()}
-        ${metric('Months of Supply', mos + ' mo', mosDiffFmt + ' MoM', mosDir)}
+        ${metric('Months of Supply', mos + ' mo', mosDiffFmt + ' MoM', mosDir, data.monthsSupply)}
         ${divider()}
-        ${metric('Days on Market', dom + ' d', domDiffFmt + ' MoM', domDir)}
+        ${metric('Days on Market', dom + ' d', domDiffFmt + ' MoM', domDir, data.dom)}
       </div>
       <div class="lmh-row-label">Transaction Activity &amp; Sentiment</div>
       <div class="lmh-metrics">
-        ${metric('Closed Sales', closed.toLocaleString(), closedDiffFmt + ' MoM', closedDir)}
+        ${metric('Closed Sales', closed.toLocaleString(), closedDiffFmt + ' MoM', closedDir, data.closedSales)}
         ${divider()}
-        ${metric('Pending Sales', pending.toLocaleString(), pendingDiffFmt + ' MoM', pendingDir)}
+        ${metric('Pending Sales', pending.toLocaleString(), pendingDiffFmt + ' MoM', pendingDir, data.pendingSales)}
         ${divider()}
-        ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir)}
+        ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir, data.newListings)}
         ${divider()}
-        ${metric('List-to-Sale', lsr + '%', lsrDiffFmt + ' MoM', lsrDir)}
+        ${metric('List-to-Sale', lsr + '%', lsrDiffFmt + ' MoM', lsrDir, data.listSale)}
         ${divider()}
-        ${metric('Price Drops', pdrop + '%', pdropDiffFmt, pdropDir)}
+        ${metric('Price Drops', pdrop + '%', pdropDiffFmt, pdropDir, data.priceDrop)}
         ${divider()}
-        ${metric('Sold Above List', sal + '%', salDiffFmt, salDir)}
+        ${metric('Sold Above List', sal + '%', salDiffFmt, salDir, data.soldAboveList)}
       </div>
     </div>`;
   }
@@ -2552,6 +2569,91 @@
     btn.disabled = false;
   }
 
+  // ─── MARKET SNAPSHOT EXPORT ─────────────────────────────────────────────────
+  async function exportMarketSnapshot() {
+    const btn = document.getElementById('snapshotBtn');
+    if (!btn) return;
+    const origText = btn.innerHTML;
+    btn.innerHTML = '&#9203; Capturing...';
+    btn.disabled = true;
+
+    if (typeof html2canvas === 'undefined') {
+      alert('html2canvas library not loaded. Please refresh and try again.');
+      btn.innerHTML = origText; btn.disabled = false; return;
+    }
+
+    // Make sure Tab 01 is active and data is loaded
+    const savedTab = activeTab;
+    if (activeTab !== 0) {
+      setTab(0);
+      await new Promise(r => setTimeout(r, 3500));
+    }
+
+    // Capture just the KPI bar element
+    const kpiBar = document.querySelector('.lmh-kpi-bar');
+    const sectionHdr = document.querySelector('.section-header');
+    const captureEl = document.getElementById('app');
+
+    let canvas;
+    try {
+      canvas = await html2canvas(captureEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#FDFDFD',
+        logging: false,
+        windowWidth: 1280,
+      });
+    } catch (err) {
+      alert('Snapshot capture failed: ' + err.message);
+      btn.innerHTML = origText; btn.disabled = false;
+      setTab(savedTab);
+      return;
+    }
+
+    setTab(savedTab);
+
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const imgData = canvas.toDataURL('image/png');
+
+    const printWindow = window.open('', '_blank', 'width=1280,height=900');
+    if (!printWindow) {
+      alert('Pop-up blocked. Please allow pop-ups for this site and try again.');
+      btn.innerHTML = origText; btn.disabled = false; return;
+    }
+
+    printWindow.document.write(`<!DOCTYPE html><html><head><title>Market Snapshot — ${dateStr}</title>
+    <style>
+      @page { size: letter landscape; margin: 0.5in; }
+      body { margin: 0; font-family: 'Inter Tight', sans-serif; background: #fff; }
+      .cover-header { display: flex; justify-content: space-between; align-items: flex-end;
+        border-bottom: 3px solid #B8542E; padding-bottom: 8px; margin-bottom: 16px; }
+      .cover-title { font-size: 18px; font-weight: 800; color: #18181B; letter-spacing: -0.01em; }
+      .cover-sub { font-size: 10px; color: #71717A; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+      .cover-date { font-size: 10px; color: #71717A; font-family: monospace; }
+      .snapshot-img { width: 100%; height: auto; display: block; }
+      .cover-footer { margin-top: 12px; font-size: 8px; color: #A1A1AA; font-family: monospace;
+        display: flex; justify-content: space-between; border-top: 1px solid #E4E4E7; padding-top: 6px; }
+    </style></head><body>
+    <div class="cover-header">
+      <div><div class="cover-title">Market Intelligence Tracker — Local Market Snapshot</div>
+      <div class="cover-sub">Stanislaus &amp; San Joaquin Counties · Residential Real Estate</div></div>
+      <div class="cover-date">${dateStr}</div>
+    </div>
+    <img class="snapshot-img" src="${imgData}" />
+    <div class="cover-footer">
+      <span>The Del Real Group · PMZ Real Estate</span>
+      <span>Redfin Data Center · Zillow Research · FRED · BLS · TrendVision™</span>
+      <span>drgrealestatetrends.com</span>
+    </div>
+    <script>window.onload = function(){ window.print(); }<\/script>
+    </body></html>`);
+    printWindow.document.close();
+
+    btn.innerHTML = origText;
+    btn.disabled = false;
+  }
+
   // ─── INIT ────────────────────────────────────────────────────────────────────
   setTab(activeTab);
 
@@ -2559,6 +2661,12 @@
   const exportPdfBtn = document.getElementById('exportPdfBtn');
   if (exportPdfBtn) {
     exportPdfBtn.addEventListener('click', exportAllTabsPDF);
+  }
+
+  // Wire snapshot button
+  const snapshotBtn = document.getElementById('snapshotBtn');
+  if (snapshotBtn) {
+    snapshotBtn.addEventListener('click', exportMarketSnapshot);
   }
 
 })();

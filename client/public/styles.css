@@ -2199,3 +2199,11 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   }
   .lmh-metric-divider { display: none; }
 }
+
+/* ── Tab 01 KPI bar — sparklines ────────────────────────────────────── */
+.lmh-sparkline {
+  display: block;
+  margin: 3px 0 4px 0;
+  opacity: 0.75;
+  overflow: visible;
+}
