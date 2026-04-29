@@ -167,7 +167,7 @@
   }
 
   // ─── TAB 1: LOCAL MARKET HEALTH ─────────────────────────────────────────────
-  function renderTab0WithData(s, j, m, isLive, lastUpdated) {
+  function renderTab0WithData(s, j, m, isLive, lastUpdated, zhvi) {
     const rangeLabel = m.length > 0
       ? `${m[0]} \u2013 ${m[m.length - 1]} \u00b7 Stanislaus &amp; San Joaquin Counties`
       : 'Jan 2025 \u2013 Mar 2026 \u00b7 Stanislaus &amp; San Joaquin Counties';
@@ -239,6 +239,15 @@
         </div>
         <div class="chart-wrap" id="ch-dom"></div>
       </div>
+      ${zhvi ? `<div class="chart-panel chart-panel--full">
+        <div class="chart-panel-title">Zillow Home Value Index — ZHVI ($K) <span class="re-live-badge" style="font-size:10px;padding:1px 6px">&#9679; LIVE</span></div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:${STAN_COLOR}"></span>Stanislaus</span>
+          <span class="legend-item"><span class="legend-dot" style="background:${SJ_COLOR}"></span>San Joaquin</span>
+          <span class="legend-item" style="color:#888;font-size:10px">Smoothed, seasonally adjusted · Zillow Research</span>
+        </div>
+        <div class="chart-wrap" id="ch-zhvi"></div>
+      </div>` : ''}
     </div>`;
 
     // Data Table
@@ -329,6 +338,15 @@
         { label: 'San Joaquin', data: j.dom, color: SJ_COLOR }
       ], fmt: 'days', height: 165
     });
+
+    if (zhvi && document.getElementById('ch-zhvi')) {
+      C.lineChart(document.getElementById('ch-zhvi'), {
+        series: [
+          { label: 'Stanislaus ZHVI', data: zhvi.stanislaus, color: STAN_COLOR },
+          { label: 'San Joaquin ZHVI', data: zhvi.sanJoaquin, color: SJ_COLOR }
+        ], fmt: '$K', height: 165, months: zhvi.months
+      });
+    }
   }
 
   async function renderTab0() {
@@ -356,14 +374,30 @@
       console.warn('[Tab01] Live data fetch failed, using static fallback:', err);
     }
 
+    // Fetch ZHVI in parallel (non-blocking — if it fails, we just skip the chart)
+    let zhviData = null;
+    try {
+      const zhviResp = await fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' });
+      if (zhviResp.ok) {
+        const zhviJson = await zhviResp.json();
+        const zhviRaw = Array.isArray(zhviJson) ? zhviJson[0]?.result?.data : zhviJson?.result?.data;
+        const zhviParsed = zhviRaw?.json ?? zhviRaw;
+        if (zhviParsed && zhviParsed.months && zhviParsed.months.length > 0) {
+          zhviData = zhviParsed;
+        }
+      }
+    } catch (err) {
+      console.warn('[Tab01] ZHVI fetch failed, skipping chart:', err);
+    }
+
     if (liveData) {
       // Merge live Redfin data with static data (keep listSale from static since Redfin doesn\'t have it)
       const s = { ...D.market.stanislaus, ...liveData.stanislaus, listSale: D.market.stanislaus.listSale };
       const j = { ...D.market.sanJoaquin, ...liveData.sanJoaquin, listSale: D.market.sanJoaquin.listSale };
       const m = liveData.months;
-      renderTab0WithData(s, j, m, true, liveData.lastUpdated);
+      renderTab0WithData(s, j, m, true, liveData.lastUpdated, zhviData);
     } else {
-      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null);
+      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null, zhviData);
     }
   }
 
@@ -1182,7 +1216,7 @@
 
   // ─── RENDER DISPATCHER ───────────────────────────────────────────
   // ─── TAB 8: RENTAL MARKET ────────────────────────────────────────────────────
-  function renderTab7() {
+  async function renderTab7() {
     const cs = MIT_DATA.costar;
     const rc = MIT_DATA.rentComps;
     const fmtR = v => v != null ? '$' + Number(v).toLocaleString() : '—';
@@ -1385,6 +1419,34 @@
       </div>
     </div>`;
 
+    // ── Section 6: Zillow ZRI Benchmark ──
+    let zriData = null;
+    try {
+      const zriResp = await fetch('/api/trpc/zillow.getZri?batch=1&input=%7B%7D', { credentials: 'include' });
+      if (zriResp.ok) {
+        const zriJson = await zriResp.json();
+        const zriRaw = Array.isArray(zriJson) ? zriJson[0]?.result?.data : zriJson?.result?.data;
+        const zriParsed = zriRaw?.json ?? zriRaw;
+        if (zriParsed && zriParsed.months && zriParsed.months.length > 0) {
+          zriData = zriParsed;
+        }
+      }
+    } catch (err) {
+      console.warn('[Tab08] ZRI fetch failed, skipping chart:', err);
+    }
+
+    if (zriData) {
+      html += `<div class="rm-section-title" style="margin-top:1.5rem">Zillow Observed Rent Index (ZRI) — County Benchmark <span class="re-live-badge" style="font-size:10px;padding:1px 6px">&#9679; LIVE</span></div>`;
+      html += `<div class="chart-panel" style="margin-bottom:1.5rem">
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:${STAN_COLOR}"></span>Stanislaus ZRI</span>
+          <span class="legend-item"><span class="legend-dot" style="background:${SJ_COLOR}"></span>San Joaquin ZRI</span>
+          <span class="legend-item" style="color:#888;font-size:10px">Median asking rent, all home types &middot; Zillow Research</span>
+        </div>
+        <div class="chart-wrap" id="ch-zri" style="height:180px"></div>
+      </div>`;
+    }
+
     html += `<div class="rc-footer-note" style="margin-top:1rem">
       <strong>Sources:</strong> CoStar Multifamily Analytics (pulled April 28, 2026) · Rentometer Pro API (pulled April 28, 2026) ·
       Vacancy color coding: <span style="color:#27ae60">■</span> &lt;4% (Very Tight) &nbsp;
@@ -1395,6 +1457,15 @@
     </div>`;
 
     app.innerHTML = html;
+
+    if (zriData && document.getElementById('ch-zri')) {
+      C.lineChart(document.getElementById('ch-zri'), {
+        series: [
+          { label: 'Stanislaus ZRI', data: zriData.stanislaus, color: STAN_COLOR },
+          { label: 'San Joaquin ZRI', data: zriData.sanJoaquin, color: SJ_COLOR }
+        ], fmt: '$', height: 165, months: zriData.months
+      });
+    }
   }
 
   // ─── TAB 09: MULTIFAMILY TRANSACTION TRENDS ─────────────────────────────────

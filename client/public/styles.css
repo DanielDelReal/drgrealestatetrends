@@ -2079,3 +2079,34 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
 .export-btn-row .pdf-export-btn {
   margin-bottom: 0;
 }
+
+/* ─── LIVE BADGE (Tab 01 & Tab 03) ─────────────────────────────────────────── */
+.re-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  margin-left: 8px;
+  color: #059669;
+  background: #D1FAE5;
+  vertical-align: middle;
+}
+
+.re-updated-ts {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--ink-light);
+  margin-left: 6px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+/* ─── FULL-WIDTH CHART PANEL (ZHVI, ZRI) ────────────────────────────────────── */
+.chart-panel--full {
+  grid-column: 1 / -1;
+}
