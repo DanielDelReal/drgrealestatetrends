@@ -133,23 +133,24 @@
     const newListSym = newListDiff > 0 ? '▲' : newListDiff < 0 ? '▼' : '—';
     const newListDiffFmt = `${newListSym} ${Math.abs(newListDiff)} units`;
 
-    const lsr = last(data.listSale);
-    const lsrPrev = prev(data.listSale);
+    // All three are stored as 0-100 percentages (normalized at router level)
+    const lsr = parseFloat(last(data.listSale).toFixed(1));
+    const lsrPrev = parseFloat(prev(data.listSale).toFixed(1));
     const lsrDiff = parseFloat((lsr - lsrPrev).toFixed(1));
     const lsrDir = lsrDiff > 0 ? 'up' : lsrDiff < 0 ? 'down' : 'flat';
     const lsrSym = lsrDiff > 0 ? '▲' : lsrDiff < 0 ? '▼' : '—';
-    const lsrDiffFmt = `${lsrSym} ${Math.abs(lsrDiff)}%`;
+    const lsrDiffFmt = `${lsrSym} ${Math.abs(lsrDiff)}pp`;
 
-    const pdrop = parseFloat((last(data.priceDrop || []) * 100).toFixed(1));
-    const pdropPrev = parseFloat((prev(data.priceDrop || []) * 100).toFixed(1));
+    const pdrop = parseFloat(last(data.priceDrop || []).toFixed(1));
+    const pdropPrev = parseFloat(prev(data.priceDrop || []).toFixed(1));
     const pdropDiff = parseFloat((pdrop - pdropPrev).toFixed(1));
     // Price drops rising = bearish (red), falling = bullish (green)
     const pdropDir = pdropDiff > 0 ? 'down' : pdropDiff < 0 ? 'up' : 'flat';
     const pdropSym = pdropDiff > 0 ? '▲' : pdropDiff < 0 ? '▼' : '—';
     const pdropDiffFmt = `${pdropSym} ${Math.abs(pdropDiff)}pp MoM`;
 
-    const sal = parseFloat((last(data.soldAboveList || []) * 100).toFixed(1));
-    const salPrev = parseFloat((prev(data.soldAboveList || []) * 100).toFixed(1));
+    const sal = parseFloat(last(data.soldAboveList || []).toFixed(1));
+    const salPrev = parseFloat(prev(data.soldAboveList || []).toFixed(1));
     const salDiff = parseFloat((sal - salPrev).toFixed(1));
     const salDir = salDiff > 0 ? 'up' : salDiff < 0 ? 'down' : 'flat';
     const salSym = salDiff > 0 ? '▲' : salDiff < 0 ? '▼' : '—';
@@ -218,11 +219,11 @@
         ${divider()}
         ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir, data.newListings)}
         ${divider()}
-        ${metric('List-to-Sale', lsr + '%', lsrDiffFmt + ' MoM', lsrDir, data.listSale)}
+        ${metric('Sale/List Ratio', lsr + '%', lsrDiffFmt + ' MoM', lsrDir, data.listSale)}
         ${divider()}
-        ${metric('Price Drops', pdrop + '%', pdropDiffFmt, pdropDir, data.priceDrop)}
+        ${metric('Price Drops %', pdrop + '%', pdropDiffFmt, pdropDir, data.priceDrop)}
         ${divider()}
-        ${metric('Sold Above List', sal + '%', salDiffFmt, salDir, data.soldAboveList)}
+        ${metric('Sold > List %', sal + '%', salDiffFmt, salDir, data.soldAboveList)}
       </div>
     </div>`;
   }

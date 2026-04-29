@@ -118,9 +118,9 @@ async function fetchRedfinData(): Promise<Record<string, CountyRow[]>> {
         closedSales:  Math.round(parseNum(cols[iSold])),
         pendingSales: Math.round(parseNum(cols[iPending])),
         newListings:   Math.round(parseNum(cols[iNewList])),
-        listSaleRatio: parseNum(cols[iListSale]),
-        priceDrop:       parseNum(cols[iPriceDrop]),
-        soldAboveList:   parseNum(cols[iSoldAbove]),
+        listSaleRatio: parseFloat((parseNum(cols[iListSale]) * 100).toFixed(2)),
+        priceDrop:       parseFloat((parseNum(cols[iPriceDrop]) * 100).toFixed(1)),
+        soldAboveList:   parseFloat((parseNum(cols[iSoldAbove]) * 100).toFixed(1)),
         medianListPrice: Math.round(parseNum(cols[iListPrice]) / 1000),
       });
     });
