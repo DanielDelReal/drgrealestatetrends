@@ -301,10 +301,10 @@ body {
 
 .lmh-metric-label {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.52rem;
   font-weight: 500;
   color: var(--ink-light);
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 4px;
 }
@@ -2255,8 +2255,78 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
     padding: 8px 10px;
   }
 }
+/* ── Tab 01 KPI bar — Data as of date badge ────────────────── */
+.lmh-data-date {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  background: var(--paper-alt);
+  border: 1px solid var(--rule-light);
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  margin-left: auto;
+}
 
-/* ── Tab 01 KPI bar — Market Summary narrative ──────────────────────── */
+/* ── Tab 01 KPI bar — County Comparison row ───────────────────── */
+.lmh-county-compare {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 18px;
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  border-top: none;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.lmh-compare-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.lmh-compare-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.lmh-compare-chip {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.lmh-compare-chip.stan {
+  color: var(--stan);
+  background: var(--stan-light);
+  border-color: var(--stan);
+  opacity: 0.9;
+}
+.lmh-compare-chip.sj {
+  color: var(--sj);
+  background: var(--sj-light);
+  border-color: var(--sj);
+  opacity: 0.9;
+}
+.lmh-compare-chip.tie {
+  color: var(--ink-mid);
+  background: var(--paper);
+  border-color: var(--rule);
+}
+
+/* ── Tab 01 KPI bar — Market Summary narrative ────────────────── */
 .lmh-market-summary {
   font-size: 11px;
   line-height: 1.5;
@@ -2276,6 +2346,8 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-size: 0.52rem; /* ensure consistent size across all breakpoints */
+  letter-spacing: 0.06em;
 }
 .lmh-metric-value {
   white-space: nowrap;

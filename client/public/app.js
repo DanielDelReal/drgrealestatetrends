@@ -69,7 +69,7 @@
   }
 
   // New 4-metric county KPI panel for Tab 01 top bar
-  function countyKpiPanel(countyName, colorClass, data) {
+  function countyKpiPanel(countyName, colorClass, data, dataDate) {
     const mp = last(data.medianPrice);
     const mpPrev = prev(data.medianPrice);
     const mpDiff = mp - mpPrev;
@@ -200,9 +200,11 @@
     const sentimentNote = sal > 40 ? `${sal}% of homes sold above asking` : pdrop > 30 ? `${pdrop}% of listings saw price reductions` : `sale-to-list ratio at ${lsr}%`;
     const summaryText = `${condLabel} conditions with ${mosTrend} (${mos} mo). ${priceTrend.charAt(0).toUpperCase() + priceTrend.slice(1)} to $${mp}K median, ${invTrend}. ${sentimentNote.charAt(0).toUpperCase() + sentimentNote.slice(1)}.`;
 
+    const dateDateBadge = dataDate ? `<span class="lmh-data-date">Data: ${dataDate}</span>` : '';
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
+        ${dateDateBadge}
         <div class="lmh-condition-badge ${condClass}">${condLabel}</div>
       </div>
       <div class="lmh-market-summary">${summaryText}</div>
@@ -278,11 +280,75 @@
       </span>
     </div>`;
 
+    // Derive "Data as of" label from the last month in the months array
+    // m entries are formatted as "Jan-25", "Feb-25", etc.
+    const dataDate = m.length > 0 ? m[m.length - 1] : null;
+
     // KPI Bar — 4 metrics per county side by side
     html += `<div class="lmh-kpi-bar">
-      ${countyKpiPanel('Stanislaus County', 'stan', s)}
-      ${countyKpiPanel('San Joaquin County', 'sj', j)}
+      ${countyKpiPanel('Stanislaus County', 'stan', s, dataDate)}
+      ${countyKpiPanel('San Joaquin County', 'sj', j, dataDate)}
     </div>`;
+
+    // County Comparison row — compare key metrics between Stanislaus and San Joaquin
+    (function() {
+      const sMP  = last(s.medianPrice);  const jMP  = last(j.medianPrice);
+      const sInv = last(s.activeInv);    const jInv = last(j.activeInv);
+      const sMos = last(s.monthsSupply); const jMos = last(j.monthsSupply);
+      const sDom = last(s.dom);          const jDom = last(j.dom);
+      const sSal = last(s.soldAboveList || []); const jSal = last(j.soldAboveList || []);
+      const sPd  = last(s.priceDrop || []);     const jPd  = last(j.priceDrop || []);
+
+      function chip(label, winner, tieOk) {
+        // winner: 'stan' | 'sj' | 'tie'
+        const cls = winner === 'tie' ? 'tie' : winner;
+        const prefix = winner === 'stan' ? 'Stan: ' : winner === 'sj' ? 'SJ: ' : '';
+        return `<span class="lmh-compare-chip ${cls}">${prefix}${label}</span>`;
+      }
+
+      const chips = [];
+      // Lower DOM = faster sales = better for sellers
+      if (Math.abs(sDom - jDom) >= 2) {
+        chips.push(chip('lower DOM', sDom < jDom ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('similar DOM', 'tie'));
+      }
+      // Higher active inventory = more supply
+      if (Math.abs(sInv - jInv) > 50) {
+        chips.push(chip('more inventory', sInv > jInv ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('similar inventory', 'tie'));
+      }
+      // Lower months of supply = tighter market
+      if (Math.abs(sMos - jMos) >= 0.3) {
+        chips.push(chip('tighter supply', sMos < jMos ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('equal supply', 'tie'));
+      }
+      // Higher median price
+      if (Math.abs(sMP - jMP) >= 5) {
+        chips.push(chip('higher price', sMP > jMP ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('equal price', 'tie'));
+      }
+      // More sold above list = hotter demand
+      if (Math.abs(sSal - jSal) >= 2) {
+        chips.push(chip('more sold > list', sSal > jSal ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('equal demand', 'tie'));
+      }
+      // Lower price drops = fewer concessions
+      if (Math.abs(sPd - jPd) >= 2) {
+        chips.push(chip('fewer price cuts', sPd < jPd ? 'stan' : 'sj'));
+      } else {
+        chips.push(chip('equal price cuts', 'tie'));
+      }
+
+      html += `<div class="lmh-county-compare">
+        <span class="lmh-compare-label">County Comparison</span>
+        <div class="lmh-compare-chips">${chips.join('')}</div>
+      </div>`;
+    })();
 
     // Chart Grid 2x3
     html += `<div class="chart-grid" id="cg-tab0">
