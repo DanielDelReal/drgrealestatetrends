@@ -100,27 +100,32 @@ body {
 /* ─── TAB RAIL ──────────────────────────────────────────────────────────────── */
 .tab-rail {
   display: flex;
+  flex-wrap: wrap;
   background: #111113;
   border-top: 1px solid #2A2A2E;
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #3A3A3E #111113;
 }
-.tab-rail::-webkit-scrollbar { display: none; }
+.tab-rail::-webkit-scrollbar { height: 3px; }
+.tab-rail::-webkit-scrollbar-track { background: #111113; }
+.tab-rail::-webkit-scrollbar-thumb { background: #3A3A3E; }
 
 .tab-btn {
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   letter-spacing: 0.04em;
   color: #71717A;
   background: none;
   border: none;
   border-bottom: 3px solid transparent;
-  padding: 10px 18px;
+  padding: 9px 14px;
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 .tab-btn:hover { color: #E4E4E7; }
