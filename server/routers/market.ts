@@ -24,7 +24,7 @@ const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 // In-memory cache to avoid re-fetching the 238MB file on every request
 let _cache: { data: Record<string, CountyRow[]>; ts: number } | null = null;
 
-async function fetchRedfinDataCached(): Promise<Record<string, CountyRow[]>> {
+export async function fetchRedfinCountyData(): Promise<Record<string, CountyRow[]>> {
   if (_cache && Date.now() - _cache.ts < CACHE_TTL_MS) {
     return _cache.data;
   }
@@ -132,11 +132,11 @@ function extractSeries(rows: CountyRow[], key: keyof CountyRow): number[] {
 export const marketRouter = router({
   getLiveData: publicProcedure.query(async () => {
     try {
-      const data = await fetchRedfinDataCached();
+      const data = await fetchRedfinCountyData();
 
       const stanRows = data["Stanislaus County, CA"] ?? [];
       const sjRows   = data["San Joaquin County, CA"] ?? [];
-      const months   = stanRows.map((r) => fmtMonthLabel(r.period));
+      const months   = stanRows.map((r: CountyRow) => fmtMonthLabel(r.period));
 
       return {
         months,

@@ -88,14 +88,14 @@ async function fetchZillowCsv(url: string): Promise<ZillowRow[]> {
   return allRows.slice(-MONTHS_TO_RETURN);
 }
 
-async function getZhvi(): Promise<ZillowRow[]> {
+export async function fetchZhvi(): Promise<ZillowRow[]> {
   if (_zhviCache && Date.now() - _zhviCache.ts < CACHE_TTL_MS) return _zhviCache.rows;
   const rows = await fetchZillowCsv(ZHVI_URL);
   _zhviCache = { rows, ts: Date.now() };
   return rows;
 }
 
-async function getZri(): Promise<ZillowRow[]> {
+export async function fetchZri(): Promise<ZillowRow[]> {
   if (_zriCache && Date.now() - _zriCache.ts < CACHE_TTL_MS) return _zriCache.rows;
   const rows = await fetchZillowCsv(ZRI_URL);
   _zriCache = { rows, ts: Date.now() };
@@ -106,11 +106,11 @@ export const zillowRouter = router({
   /** ZHVI — Zillow Home Value Index for Tab 01 */
   getZhvi: publicProcedure.query(async () => {
     try {
-      const rows = await getZhvi();
+      const rows = await fetchZhvi();
       return {
-        months:     rows.map((r) => fmtMonthLabel(r.period)),
-        stanislaus: rows.map((r) => Math.round(r.stanislaus / 1000)), // $K
-        sanJoaquin: rows.map((r) => Math.round(r.sanJoaquin / 1000)), // $K
+        months:     rows.map((r: ZillowRow) => fmtMonthLabel(r.period)),
+        stanislaus: rows.map((r: ZillowRow) => Math.round(r.stanislaus / 1000)), // $K
+        sanJoaquin: rows.map((r: ZillowRow) => Math.round(r.sanJoaquin / 1000)), // $K
         lastUpdated: new Date().toISOString(),
         source: "Zillow Research — ZHVI (smoothed, seasonally adjusted)",
       };
@@ -129,11 +129,11 @@ export const zillowRouter = router({
   /** ZRI — Zillow Observed Rent Index for Tab 07 */
   getZri: publicProcedure.query(async () => {
     try {
-      const rows = await getZri();
+      const rows = await fetchZri();
       return {
-        months:     rows.map((r) => fmtMonthLabel(r.period)),
-        stanislaus: rows.map((r) => Math.round(r.stanislaus)), // $/mo
-        sanJoaquin: rows.map((r) => Math.round(r.sanJoaquin)), // $/mo
+        months:     rows.map((r: ZillowRow) => fmtMonthLabel(r.period)),
+        stanislaus: rows.map((r: ZillowRow) => Math.round(r.stanislaus)), // $/mo
+        sanJoaquin: rows.map((r: ZillowRow) => Math.round(r.sanJoaquin)), // $/mo
         lastUpdated: new Date().toISOString(),
         source: "Zillow Research — ZRI (Observed Rent Index, all home types)",
       };

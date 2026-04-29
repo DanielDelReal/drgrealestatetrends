@@ -244,6 +244,7 @@
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-dot" style="background:${STAN_COLOR}"></span>Stanislaus</span>
           <span class="legend-item"><span class="legend-dot" style="background:${SJ_COLOR}"></span>San Joaquin</span>
+          <span class="legend-item" style="color:#888;font-size:10px;margin-left:12px">&#9432; ZHVI is a smoothed, seasonally-adjusted value index — not the same as Redfin Median Sale Price. ZHVI lags ~1 month and filters outliers; Redfin shows raw transaction medians. Use ZHVI for trend, Redfin for current pricing.</span>
           <span class="legend-item" style="color:#888;font-size:10px">Smoothed, seasonally adjusted · Zillow Research</span>
         </div>
         <div class="chart-wrap" id="ch-zhvi"></div>
