@@ -853,8 +853,224 @@
   }
 
   // ─── RENDER DISPATCHER ───────────────────────────────────────────
+  // ─── TAB 8: RENTAL MARKET ────────────────────────────────────────────────────
+  function renderTab7() {
+    const cs = MIT_DATA.costar;
+    const rc = MIT_DATA.rentComps;
+    const fmtR = v => v != null ? '$' + Number(v).toLocaleString() : '—';
+    const fmtP = v => v != null ? v.toFixed(1) + '%' : '—';
+    const fmtN = v => v != null ? Number(v).toLocaleString() : '—';
+    const fmtSF = v => v != null ? '$' + v.toFixed(2) + '/SF' : '—';
+    const fmtM = v => v != null ? '$' + (v/1000000).toFixed(1) + 'M' : '—';
+    const vacColor = v => v == null ? '#1A1A1A' : v >= 15 ? '#c0392b' : v >= 8 ? '#e67e22' : v >= 4 ? '#2980b9' : '#27ae60';
+    const absArrow = v => v == null ? '—' : v > 0 ? '▲ +' + v : v < 0 ? '▼ ' + v : '→ 0';
+    const absColor = v => v == null ? '#1A1A1A' : v > 0 ? '#27ae60' : v < 0 ? '#c0392b' : '#7f8c8d';
+
+    // ── Section 1: Two-County Rental Snapshot ──
+    const stanCo = cs.stanislaus.county;
+    const sjCo   = cs.sanJoaquin.county;
+
+    let html = sectionHeader('08', 'Rental Market Intelligence',
+      'CoStar Multifamily + Rentometer Pro · April 28, 2026 · Stanislaus &amp; San Joaquin Counties');
+
+    // County comparison KPI strip
+    html += `<div class="rm-county-compare">
+      <div class="rm-county-panel rm-stan">
+        <div class="rm-county-label">STANISLAUS COUNTY</div>
+        <div class="rm-county-kpis">
+          <div class="rm-kpi"><div class="rm-kpi-l">Total Inventory</div><div class="rm-kpi-v">${fmtN(stanCo.inventory)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Vacancy Rate</div><div class="rm-kpi-v" style="color:${vacColor(stanCo.vacancyRate)}">${fmtP(stanCo.vacancyRate)}</div><div class="rm-kpi-s">Prior: ${fmtP(stanCo.vacancyPrior)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Vacant Units</div><div class="rm-kpi-v">${fmtN(stanCo.vacantUnits)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Mkt Rent / Unit</div><div class="rm-kpi-v">${fmtR(stanCo.mktRent)}</div><div class="rm-kpi-s">Prior: ${fmtR(stanCo.mktRentPrior)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Rent / SF</div><div class="rm-kpi-v">${fmtSF(stanCo.askingRentSF)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">12-Mo Absorption</div><div class="rm-kpi-v" style="color:${absColor(stanCo.absorption12mo)}">${absArrow(stanCo.absorption12mo)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Under Construction</div><div class="rm-kpi-v">${fmtN(stanCo.underConstruction)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Delivered 12 Mo</div><div class="rm-kpi-v">${fmtN(stanCo.delivered12mo)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Cap Rate</div><div class="rm-kpi-v">${stanCo.capRate != null ? stanCo.capRate.toFixed(1) + '%' : '—'}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Sale Price / Unit</div><div class="rm-kpi-v">${fmtR(stanCo.salePriceUnit)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Concession Rate</div><div class="rm-kpi-v">${stanCo.concessionRate != null ? stanCo.concessionRate.toFixed(1) + '%' : '—'}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Sales Volume</div><div class="rm-kpi-v">${fmtM(stanCo.salesVolume)}</div><div class="rm-kpi-s">${stanCo.transactions} transactions</div></div>
+        </div>
+        <div class="rm-br-strip">
+          ${[['Studio', stanCo.studio], ['1BR', stanCo.br1], ['2BR', stanCo.br2], ['3BR', stanCo.br3]].map(([l,v]) =>
+            `<div class="rm-br"><span class="rm-br-l">${l}</span><span class="rm-br-v">${fmtR(v)}</span></div>`).join('')}
+        </div>
+      </div>
+      <div class="rm-county-panel rm-sj">
+        <div class="rm-county-label">SAN JOAQUIN COUNTY</div>
+        <div class="rm-county-kpis">
+          <div class="rm-kpi"><div class="rm-kpi-l">Total Inventory</div><div class="rm-kpi-v">${fmtN(sjCo.inventory)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Vacancy Rate</div><div class="rm-kpi-v" style="color:${vacColor(sjCo.vacancyRate)}">${fmtP(sjCo.vacancyRate)}</div><div class="rm-kpi-s">Prior: ${fmtP(sjCo.vacancyPrior)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Vacant Units</div><div class="rm-kpi-v">${fmtN(sjCo.vacantUnits)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Mkt Rent / Unit</div><div class="rm-kpi-v">${fmtR(sjCo.mktRent)}</div><div class="rm-kpi-s">Prior: ${fmtR(sjCo.mktRentPrior)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Rent / SF</div><div class="rm-kpi-v">${fmtSF(sjCo.askingRentSF)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">12-Mo Absorption</div><div class="rm-kpi-v" style="color:${absColor(sjCo.absorption12mo)}">${absArrow(sjCo.absorption12mo)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Under Construction</div><div class="rm-kpi-v">${fmtN(sjCo.underConstruction)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Delivered 12 Mo</div><div class="rm-kpi-v">${fmtN(sjCo.delivered12mo)} units</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Cap Rate</div><div class="rm-kpi-v">${sjCo.capRate != null ? sjCo.capRate.toFixed(1) + '%' : '—'}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Sale Price / Unit</div><div class="rm-kpi-v">${fmtR(sjCo.salePriceUnit)}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Concession Rate</div><div class="rm-kpi-v">${sjCo.concessionRate != null ? sjCo.concessionRate.toFixed(1) + '%' : '—'}</div></div>
+          <div class="rm-kpi"><div class="rm-kpi-l">Sales Volume</div><div class="rm-kpi-v">${fmtM(sjCo.salesVolume)}</div><div class="rm-kpi-s">${sjCo.transactions != null ? sjCo.transactions + ' transactions' : 'N/A'}</div></div>
+        </div>
+        <div class="rm-br-strip">
+          ${[['Studio', sjCo.studio], ['1BR', sjCo.br1], ['2BR', sjCo.br2], ['3BR', sjCo.br3]].map(([l,v]) =>
+            `<div class="rm-br"><span class="rm-br-l">${l}</span><span class="rm-br-v">${fmtR(v)}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+    // ── Section 2: Cross-County Vacancy & Rent Comparison Chart ──
+    html += `<div class="rm-section-title">Vacancy Rate by City — All 15 Markets</div>`;
+    const allCities = [
+      ...cs.stanislaus.cities.map(c => ({...c, county: 'stan'})),
+      ...cs.sanJoaquin.cities.map(c => ({...c, county: 'sj'}))
+    ];
+    // Vacancy bar chart (SVG)
+    const vacMax = Math.max(...allCities.map(c => c.vacancyRate || 0)) * 1.15;
+    const barW = 36, barGap = 8, chartH = 180, labelH = 48;
+    const totalW = allCities.length * (barW + barGap);
+    let vacBars = '';
+    allCities.forEach((c, i) => {
+      const x = i * (barW + barGap);
+      const barH = c.vacancyRate != null ? Math.round((c.vacancyRate / vacMax) * (chartH - 30)) : 0;
+      const y = chartH - barH;
+      const color = c.county === 'stan' ? '#B8542E' : '#3A5A7C';
+      const priorH = c.vacancyPrior != null ? Math.round((c.vacancyPrior / vacMax) * (chartH - 30)) : 0;
+      const priorY = chartH - priorH;
+      vacBars += `<rect x="${x}" y="${priorY}" width="${barW}" height="${priorH}" fill="${color}" opacity="0.22" rx="0"/>`;
+      vacBars += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" fill="${color}" opacity="0.85" rx="0"/>`;
+      if (c.vacancyRate != null) vacBars += `<text x="${x + barW/2}" y="${y - 4}" text-anchor="middle" font-size="9" font-family="monospace" fill="${vacColor(c.vacancyRate)}" font-weight="700">${c.vacancyRate.toFixed(1)}%</text>`;
+      // City label rotated
+      vacBars += `<text x="${x + barW/2}" y="${chartH + 14}" text-anchor="end" font-size="9" font-family="sans-serif" fill="#52525B" transform="rotate(-40,${x + barW/2},${chartH + 14})">${c.city}</text>`;
+    });
+    // 5% reference line
+    const refY = chartH - Math.round((5 / vacMax) * (chartH - 30));
+    vacBars += `<line x1="0" y1="${refY}" x2="${totalW}" y2="${refY}" stroke="#e67e22" stroke-width="1" stroke-dasharray="4,3"/>`;
+    vacBars += `<text x="${totalW - 2}" y="${refY - 3}" text-anchor="end" font-size="8" fill="#e67e22">5% threshold</text>`;
+    html += `<div class="rm-chart-wrap"><div class="rm-chart-legend">
+      <span class="rm-leg"><span style="background:#B8542E;opacity:0.85"></span>Stanislaus (current)</span>
+      <span class="rm-leg"><span style="background:#B8542E;opacity:0.22"></span>Stanislaus (prior)</span>
+      <span class="rm-leg"><span style="background:#3A5A7C;opacity:0.85"></span>San Joaquin (current)</span>
+      <span class="rm-leg"><span style="background:#3A5A7C;opacity:0.22"></span>San Joaquin (prior)</span>
+    </div>
+    <svg viewBox="0 0 ${totalW} ${chartH + labelH}" style="width:100%;overflow:visible">${vacBars}</svg></div>`;
+
+    // ── Section 3: Market Rent by City — 2BR Comparison ──
+    html += `<div class="rm-section-title" style="margin-top:1.5rem">Market Rent by City — 2BR Apartment (CoStar) vs. 2BR Asking (Rentometer)</div>`;
+    const rentCities = allCities.filter(c => c.br2 != null);
+    const rentMax = Math.max(...rentCities.map(c => c.br2 || 0)) * 1.12;
+    let rentBars = '';
+    const rBarW = 38, rBarGap = 10;
+    const rTotalW = rentCities.length * (rBarW + rBarGap);
+    rentCities.forEach((c, i) => {
+      const x = i * (rBarW + rBarGap);
+      const barH = Math.round((c.br2 / rentMax) * (chartH - 30));
+      const y = chartH - barH;
+      const color = c.county === 'stan' ? '#B8542E' : '#3A5A7C';
+      // CoStar bar
+      rentBars += `<rect x="${x}" y="${y}" width="${rBarW}" height="${barH}" fill="${color}" opacity="0.85" rx="0"/>`;
+      rentBars += `<text x="${x + rBarW/2}" y="${y - 4}" text-anchor="middle" font-size="9" font-family="monospace" fill="${color}" font-weight="700">$${(c.br2/1000).toFixed(1)}K</text>`;
+      rentBars += `<text x="${x + rBarW/2}" y="${chartH + 14}" text-anchor="end" font-size="9" font-family="sans-serif" fill="#52525B" transform="rotate(-40,${x + rBarW/2},${chartH + 14})">${c.city}</text>`;
+    });
+    html += `<div class="rm-chart-wrap"><svg viewBox="0 0 ${rTotalW} ${chartH + labelH}" style="width:100%;overflow:visible">${rentBars}</svg></div>`;
+
+    // ── Section 4: Full City Table — All Metrics ──
+    html += `<div class="rm-section-title" style="margin-top:1.5rem">All-City Rental Fundamentals — CoStar + Rentometer</div>`;
+    const tableRows = allCities.map(c => {
+      // Get Rentometer 2BR apt median if available
+      const rcCounty = c.county === 'stan' ? rc.stanislaus : rc.sanJoaquin;
+      const rcCity = rcCounty ? rcCounty.find(x => x.name === c.city) : null;
+      const rcApt2br = rcCity && rcCity.apartment && rcCity.apartment['2BR'] ? rcCity.apartment['2BR'].median : null;
+      const rcHouse2br = rcCity && rcCity.house && rcCity.house['2BR'] ? rcCity.house['2BR'].median : null;
+      const gap = rcApt2br && rcHouse2br ? rcHouse2br - rcApt2br : null;
+      const gapHtml = gap != null ? `<span style="color:${gap > 0 ? '#2980b9' : '#c0392b'};font-weight:700">${gap > 0 ? '+' : ''}$${gap}</span>` : '—';
+      const rentChg = c.mktRentPrior ? ((c.mktRent - c.mktRentPrior) / c.mktRentPrior * 100) : null;
+      const rentChgHtml = rentChg != null ? `<span style="font-size:0.72em;color:${rentChg >= 0 ? '#27ae60' : '#c0392b'}">${rentChg >= 0 ? '+' : ''}${rentChg.toFixed(1)}%</span>` : '';
+      const countyBadge = c.county === 'stan'
+        ? `<span style="font-size:0.6em;background:#B8542E;color:#fff;padding:1px 5px;margin-left:4px">STAN</span>`
+        : `<span style="font-size:0.6em;background:#3A5A7C;color:#fff;padding:1px 5px;margin-left:4px">SJ</span>`;
+      return `<tr>
+        <td><strong>${c.city}</strong>${countyBadge}</td>
+        <td>${fmtN(c.inventory)}</td>
+        <td style="color:${vacColor(c.vacancyRate)};font-weight:700">${fmtP(c.vacancyRate)}</td>
+        <td>${fmtN(c.vacantUnits)}</td>
+        <td style="color:${absColor(c.absorption12mo)};font-weight:700">${absArrow(c.absorption12mo)}</td>
+        <td>${fmtR(c.mktRent)} ${rentChgHtml}</td>
+        <td>${fmtSF(c.askingRentSF)}</td>
+        <td>${c.br1 != null ? fmtR(c.br1) : '—'}</td>
+        <td>${c.br2 != null ? fmtR(c.br2) : '—'}</td>
+        <td>${c.br3 != null ? fmtR(c.br3) : '—'}</td>
+        <td>${rcApt2br != null ? fmtR(rcApt2br) : '—'}</td>
+        <td>${rcHouse2br != null ? fmtR(rcHouse2br) : '—'}</td>
+        <td>${gapHtml}</td>
+        <td>${c.capRate != null ? c.capRate.toFixed(1) + '%' : '—'}</td>
+        <td>${fmtR(c.salePriceUnit)}</td>
+        <td>${fmtN(c.underConstruction)}</td>
+        <td class="cs-note-cell" title="${(c.note||'').replace(/"/g,"'")}">${c.note ? '📋' : ''}</td>
+      </tr>`;
+    }).join('');
+
+    html += `<div class="cs-table-wrap">
+      <table class="rc-table cs-table">
+        <thead><tr>
+          <th>City</th>
+          <th>Inventory</th>
+          <th>Vacancy %</th>
+          <th>Vacant Units</th>
+          <th>12-Mo Abs.</th>
+          <th>Mkt Rent/Unit</th>
+          <th>Rent/SF</th>
+          <th>1BR (CoStar)</th>
+          <th>2BR (CoStar)</th>
+          <th>3BR (CoStar)</th>
+          <th>2BR Apt (Rentometer)</th>
+          <th>2BR House (Rentometer)</th>
+          <th>House vs. Apt Gap</th>
+          <th>Cap Rate</th>
+          <th>Sale $/Unit</th>
+          <th>Under Const.</th>
+          <th>Notes</th>
+        </tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+    </div>`;
+
+    // ── Section 5: Investor Highlights ──
+    // Auto-compute top cap rate, tightest vacancy, highest rent growth
+    const sortedCap = [...allCities].filter(c => c.capRate).sort((a,b) => b.capRate - a.capRate).slice(0, 3);
+    const sortedVac = [...allCities].filter(c => c.vacancyRate != null && c.vacancyRate < 20).sort((a,b) => a.vacancyRate - b.vacancyRate).slice(0, 3);
+    const sortedRentChg = [...allCities].filter(c => c.mktRent && c.mktRentPrior).sort((a,b) => (b.mktRent/b.mktRentPrior) - (a.mktRent/a.mktRentPrior)).slice(0, 3);
+
+    html += `<div class="rm-section-title" style="margin-top:1.5rem">Investor Highlights — Auto-Computed from Live Data</div>`;
+    html += `<div class="rm-highlights">
+      <div class="rm-hl-panel">
+        <div class="rm-hl-title">🏆 Top Cap Rate Markets</div>
+        ${sortedCap.map((c,i) => `<div class="rm-hl-row"><span class="rm-hl-rank">#${i+1}</span><span class="rm-hl-city">${c.city}</span><span class="rm-hl-val" style="color:#27ae60">${c.capRate.toFixed(1)}% cap</span><span class="rm-hl-rent">${fmtR(c.mktRent)}/unit</span></div>`).join('')}
+      </div>
+      <div class="rm-hl-panel">
+        <div class="rm-hl-title">🔒 Tightest Vacancy Markets</div>
+        ${sortedVac.map((c,i) => `<div class="rm-hl-row"><span class="rm-hl-rank">#${i+1}</span><span class="rm-hl-city">${c.city}</span><span class="rm-hl-val" style="color:#27ae60">${c.vacancyRate.toFixed(1)}% vacant</span><span class="rm-hl-rent">${fmtN(c.vacantUnits)} units avail.</span></div>`).join('')}
+      </div>
+      <div class="rm-hl-panel">
+        <div class="rm-hl-title">📈 Strongest Rent Growth</div>
+        ${sortedRentChg.map((c,i) => { const chg = ((c.mktRent - c.mktRentPrior)/c.mktRentPrior*100); return `<div class="rm-hl-row"><span class="rm-hl-rank">#${i+1}</span><span class="rm-hl-city">${c.city}</span><span class="rm-hl-val" style="color:${chg>=0?'#27ae60':'#c0392b'}">${chg>=0?'+':''}${chg.toFixed(1)}% YoY</span><span class="rm-hl-rent">${fmtR(c.mktRent)}/unit</span></div>`; }).join('')}
+      </div>
+    </div>`;
+
+    html += `<div class="rc-footer-note" style="margin-top:1rem">
+      <strong>Sources:</strong> CoStar Multifamily Analytics (pulled April 28, 2026) · Rentometer Pro API (pulled April 28, 2026) ·
+      Vacancy color coding: <span style="color:#27ae60">■</span> &lt;4% (Very Tight) &nbsp;
+      <span style="color:#2980b9">■</span> 4–8% (Normal) &nbsp;
+      <span style="color:#e67e22">■</span> 8–15% (Elevated) &nbsp;
+      <span style="color:#c0392b">■</span> &gt;15% (Lease-Up / Distressed) ·
+      Lathrop (22.7%) and Mountain House (27.7%) are active lease-up markets with new deliveries — not distressed.
+    </div>`;
+
+    app.innerHTML = html;
+  }
+
   function renderTab(idx) {
-    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6];
+    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6, renderTab7];
     if (renderers[idx]) renderers[idx]();
   }
 
