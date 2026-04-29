@@ -213,12 +213,40 @@
       trendTitle = 'Supply stable MoM';
     }
 
-    // Auto-generate Market Summary narrative
-    const mosTrend = mos < 3 ? 'tight supply' : mos < 5 ? 'balanced supply' : 'elevated supply';
-    const priceTrend = mpDir === 'up' ? `prices up $${Math.abs(mpDiff)}K MoM` : mpDir === 'down' ? `prices down $${Math.abs(mpDiff)}K MoM` : 'prices flat MoM';
-    const invTrend = invDir === 'up' ? `inventory rising (+${Math.abs(invDiff)} units)` : invDir === 'down' ? `inventory tightening (${invDiff} units)` : 'inventory stable';
-    const sentimentNote = sal > 40 ? `${sal}% of homes sold above asking` : pdrop > 30 ? `${pdrop}% of listings saw price reductions` : `sale-to-list ratio at ${lsr}%`;
-    const summaryText = `${condLabel} conditions with ${mosTrend} (${mos} mo). ${priceTrend.charAt(0).toUpperCase() + priceTrend.slice(1)} to $${mp}K median, ${invTrend}. ${sentimentNote.charAt(0).toUpperCase() + sentimentNote.slice(1)}.`;
+    // Auto-generate Market Summary narrative — key phrases wrapped in accent-colored spans
+    // h() wraps a phrase in the county accent color; hg/hr wrap in semantic green/red
+    const h  = (txt) => `<span class="lmh-summary-accent ${colorClass}">${txt}</span>`;
+    const hg = (txt) => `<span class="lmh-summary-good">${txt}</span>`;
+    const hr = (txt) => `<span class="lmh-summary-bad">${txt}</span>`;
+
+    const mosTrendRaw = mos < 3 ? 'tight supply' : mos < 5 ? 'balanced supply' : 'elevated supply';
+    const mosTrend = mos < 3 ? h('tight supply') : mos < 5 ? h('balanced supply') : hr('elevated supply');
+
+    // Price trend — up = accent, down = red, flat = plain
+    const priceTrendPlain = mpDir === 'up'
+      ? `prices up $${Math.abs(mpDiff)}K MoM`
+      : mpDir === 'down' ? `prices down $${Math.abs(mpDiff)}K MoM` : 'prices flat MoM';
+    const priceTrend = mpDir === 'up'
+      ? h(`prices up $${Math.abs(mpDiff)}K MoM`)
+      : mpDir === 'down' ? hr(`prices down $${Math.abs(mpDiff)}K MoM`) : 'prices flat MoM';
+
+    // Inventory trend — tightening = good (green), rising = neutral (accent)
+    const invTrend = invDir === 'up'
+      ? h(`inventory rising (+${Math.abs(invDiff)} units)`)
+      : invDir === 'down' ? hg(`inventory tightening (${invDiff} units)`) : 'inventory stable';
+
+    // Sentiment note — sold above list = green, price reductions = red, ratio = plain
+    const sentimentNote = sal > 40
+      ? hg(`${sal}% of homes sold above asking`)
+      : pdrop > 30 ? hr(`${pdrop}% of listings saw price reductions`) : `sale-to-list ratio at ${lsr}%`;
+
+    // Market condition label colored by type
+    const condLabelFmt = condClass === 'lmh-cond--sellers'
+      ? h(condLabel)
+      : condClass === 'lmh-cond--buyers' ? hr(condLabel) : condLabel;
+
+    const priceTrendCap = priceTrendPlain.charAt(0).toUpperCase() + priceTrendPlain.slice(1);
+    const summaryText = `${condLabelFmt} conditions with ${mosTrend} (${h(mos + ' mo')}). ${priceTrend.replace(priceTrend[0], priceTrend[0].toUpperCase())} to ${h('$' + mp + 'K median')}, ${invTrend}. ${sentimentNote}.`;
 
     const dateDateBadge = dataDate ? `<span class="lmh-data-date">Data: ${dataDate}</span>` : '';
     return `<div class="lmh-county-panel ${colorClass}">
