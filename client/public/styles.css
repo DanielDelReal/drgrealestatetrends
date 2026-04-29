@@ -425,6 +425,59 @@ body {
   .re-kpi-group { min-width: 200px; }
 }
 
+/* ─── LIVE DATA BADGE & LOADING STATE ───────────────────────────────── */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  margin-left: 8px;
+  color: #059669;
+  background: #D1FAE5;
+  vertical-align: middle;
+}
+.live-badge.static {
+  color: #92400E;
+  background: #FEF3C7;
+}
+.re-updated {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--ink-light);
+  margin-left: 6px;
+  font-weight: 400;
+}
+.re-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  gap: 14px;
+}
+.re-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--rule);
+  border-top-color: var(--stan);
+  border-radius: 50%;
+  animation: re-spin 0.8s linear infinite;
+}
+@keyframes re-spin {
+  to { transform: rotate(360deg); }
+}
+.re-loading-text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-light);
+  letter-spacing: 0.05em;
+}
+
 /* ─── CHART GRID ────────────────────────────────────────────────────────────── */
 .chart-grid {
   display: grid;

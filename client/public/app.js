@@ -432,11 +432,17 @@
   }
 
   // ─── TAB 3: RATE & ECONOMIC ENVIRONMENT ─────────────────────────────────────
-  function renderTab2() {
-    const e = D.economic;
-    const m = D.months;
+  // Renders the tab with the given economic data object (either live or static fallback)
+  function renderTab2WithData(e, m, isLive, lastUpdated) {
+    const liveTag = isLive
+      ? `<span class="live-badge">&#9679; LIVE</span>`
+      : `<span class="live-badge static">&#9679; STATIC</span>`;
 
-    let html = sectionHeader('03', 'Rate &amp; Economic Environment', 'Mortgage Rates · Fed Policy · Jobs · CPI · Jan 2025 – Mar 2026');
+    const updatedStr = lastUpdated
+      ? new Date(lastUpdated).toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })
+      : '';
+    let html = sectionHeader('03', 'Rate &amp; Economic Environment',
+      `Mortgage Rates · Fed Policy · Jobs · CPI ${liveTag}${updatedStr ? ` <span class="re-updated">Updated ${updatedStr}</span>` : ''}`);
 
     // Helper: compute bp or pp delta for rate metrics
     function rateDelta(arr) {
@@ -625,6 +631,57 @@
         { label: 'CA Unemployment', data: e.caUnemployment, color: SJ_COLOR }
       ], fmt: '%', height: 165
     });
+  }
+
+  // renderTab2 — fetches live data from tRPC proxy, falls back to static data.js
+  async function renderTab2() {
+    // Show skeleton while fetching
+    app.innerHTML = `<div class="re-loading">
+      <div class="re-loading-spinner"></div>
+      <div class="re-loading-text">Fetching live data from FRED &amp; BLS…</div>
+    </div>`;
+
+    let liveData = null;
+    let isLive = false;
+    try {
+      const resp = await fetch('/api/trpc/economic.getLiveData?batch=1&input=%7B%7D', {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (resp.ok) {
+        const json = await resp.json();
+        // tRPC batch response is an array; result is in [0].result.data
+        // tRPC with superjson wraps data in result.data.json
+        const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+        const data = raw?.json ?? raw;
+        if (data && data.thirtyYr && data.thirtyYr.length > 0) {
+          liveData = data;
+          isLive = true;
+        }
+      }
+    } catch (err) {
+      console.warn('[Tab03] Live data fetch failed, using static fallback:', err);
+    }
+
+    if (liveData) {
+      // Merge live data into the static economic object (keep caJobs from static)
+      const e = {
+        ...D.economic,
+        thirtyYr:      liveData.thirtyYr,
+        twentyYr:      liveData.twentyYr,
+        fifteenYr:     liveData.fifteenYr,
+        tenYrTreas:    liveData.tenYrTreas,
+        fedFunds:      liveData.fedFunds,
+        cpi:           liveData.cpi,
+        jobs:          liveData.jobs,
+        unemployment:  liveData.unemployment,
+        caUnemployment: liveData.caUnemployment,
+      };
+      const m = liveData.months.length > 0 ? liveData.months : D.months;
+      renderTab2WithData(e, m, true, liveData.lastUpdated);
+    } else {
+      renderTab2WithData(D.economic, D.months, false, null);
+    }
   }
 
   // ─── TAB 4: LOCAL GROWTH INTEL ───────────────────────────────────────────────
