@@ -1876,8 +1876,11 @@
             <strong style="color:#888">Sources:</strong> CoStar Multifamily Analytics (${today}) &middot; Mortgage Bankers Association CREF Maturity Report (Mar 2026) &middot; Rentometer Pro API &middot;
             Screener scores auto-computed using a 5-factor model (Leverage Gap, Vacancy Trend, Absorption, Loan Vintage Risk, Supply Pipeline). For informational purposes only; not investment advice.
           </div>
-          <div style="font-size:9px;font-weight:700;color:#B8542E;text-align:right">
-            The Del Real Group &middot; PMZ Real Estate<br>
+          <div style="font-size:9px;font-weight:700;color:#B8542E;text-align:right;line-height:1.7">
+            Daniel Del Real &middot; The Del Real Group &middot; PMZ Real Estate<br>
+            <span style="font-size:8px;font-weight:700;color:#1a2a3a">(209) 204-0610</span>
+            <span style="font-size:8px;color:#aaa"> &middot; </span>
+            <span style="font-size:8px;font-weight:700;color:#1a2a3a">daniel@thedelrealgroup.com</span><br>
             <span style="font-size:7.5px;font-weight:400;color:#aaa">drgrealestatetrends.com</span>
           </div>
         </div>
