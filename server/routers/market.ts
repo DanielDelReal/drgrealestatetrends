@@ -19,6 +19,19 @@ const REDFIN_URL =
 
 const COUNTIES = ["Stanislaus County, CA", "San Joaquin County, CA"];
 const MONTHS_TO_RETURN = 15;
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+// In-memory cache to avoid re-fetching the 238MB file on every request
+let _cache: { data: Record<string, CountyRow[]>; ts: number } | null = null;
+
+async function fetchRedfinDataCached(): Promise<Record<string, CountyRow[]>> {
+  if (_cache && Date.now() - _cache.ts < CACHE_TTL_MS) {
+    return _cache.data;
+  }
+  const data = await fetchRedfinData();
+  _cache = { data, ts: Date.now() };
+  return data;
+}
 
 interface CountyRow {
   period: string;
@@ -119,7 +132,7 @@ function extractSeries(rows: CountyRow[], key: keyof CountyRow): number[] {
 export const marketRouter = router({
   getLiveData: publicProcedure.query(async () => {
     try {
-      const data = await fetchRedfinData();
+      const data = await fetchRedfinDataCached();
 
       const stanRows = data["Stanislaus County, CA"] ?? [];
       const sjRows   = data["San Joaquin County, CA"] ?? [];
