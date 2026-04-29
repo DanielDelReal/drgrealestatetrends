@@ -2340,7 +2340,128 @@
     if (renderers[idx]) renderers[idx]();
   }
 
+  // ─── PDF EXPORT (ALL 9 TABS) ─────────────────────────────────────────────────
+  async function exportAllTabsPDF() {
+    const btn = document.getElementById('exportPdfBtn');
+    if (!btn) return;
+    const origText = btn.innerHTML;
+    btn.innerHTML = '&#9203; Generating...';
+    btn.disabled = true;
+
+    if (typeof html2canvas === 'undefined') {
+      alert('html2canvas library not loaded. Please refresh and try again.');
+      btn.innerHTML = origText;
+      btn.disabled = false;
+      return;
+    }
+
+    // Render each tab into a hidden container and capture it
+    const tabLabels = [
+      '01 Local Market Health', '02 Distressed Pipeline', '03 Rate & Economic Env',
+      '04 Local Growth Intel', '05 Macro & Geo News', '06 Economic Ref Guide',
+      '07 Rent Comps', '08 Rental Market', '09 MF Transactions'
+    ];
+    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6, renderTab7, renderTab8];
+    const canvases = [];
+
+    // Save current tab so we can restore it
+    const savedTab = activeTab;
+
+    for (let i = 0; i < renderers.length; i++) {
+      btn.innerHTML = `&#9203; Rendering tab ${i + 1}/9...`;
+      // Switch to the tab so its content is fully rendered in #app
+      await new Promise(resolve => {
+        setTab(i);
+        // Allow async tabs (Tab 01, Tab 03) time to fetch and render
+        setTimeout(resolve, i === 0 || i === 2 ? 3000 : 400);
+      });
+
+      try {
+        const canvas = await html2canvas(document.getElementById('app'), {
+          scale: 1.5,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#18181b',
+          logging: false,
+          windowWidth: 1280,
+        });
+        canvases.push({ canvas, label: tabLabels[i] });
+      } catch (err) {
+        console.error(`Tab ${i + 1} capture failed:`, err);
+      }
+    }
+
+    // Restore original tab
+    setTab(savedTab);
+
+    if (canvases.length === 0) {
+      alert('PDF export failed — no tabs could be captured.');
+      btn.innerHTML = origText;
+      btn.disabled = false;
+      return;
+    }
+
+    btn.innerHTML = '&#9203; Building PDF...';
+
+    // Build PDF using browser print — create a printable HTML page with all canvases
+    const printWindow = window.open('', '_blank', 'width=1280,height=900');
+    if (!printWindow) {
+      alert('Pop-up blocked. Please allow pop-ups for this site and try again.');
+      btn.innerHTML = origText;
+      btn.disabled = false;
+      return;
+    }
+
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    let pagesHtml = '';
+    for (const { canvas, label } of canvases) {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      pagesHtml += `
+        <div class="page">
+          <div class="page-header">
+            <span class="page-brand">DRG Market Intelligence Tracker</span>
+            <span class="page-label">${label}</span>
+            <span class="page-date">${dateStr}</span>
+          </div>
+          <img src="${dataUrl}" />
+        </div>`;
+    }
+
+    printWindow.document.write(`<!doctype html><html><head>
+      <meta charset="UTF-8">
+      <title>DRG Market Intelligence Tracker — ${dateStr}</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #fff; font-family: 'Inter Tight', Arial, sans-serif; }
+        .page { page-break-after: always; width: 100%; }
+        .page:last-child { page-break-after: avoid; }
+        .page-header {
+          display: flex; justify-content: space-between; align-items: center;
+          padding: 6px 16px; background: #18181b; color: #fff;
+          font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+        }
+        .page-label { color: #e07050; }
+        .page-date { color: #aaa; }
+        img { width: 100%; display: block; }
+        @media print {
+          .page { page-break-after: always; }
+          .page:last-child { page-break-after: avoid; }
+        }
+      </style>
+    </head><body>${pagesHtml}<script>window.onload=()=>{window.print();}<\/script></body></html>`);
+    printWindow.document.close();
+
+    btn.innerHTML = origText;
+    btn.disabled = false;
+  }
+
   // ─── INIT ────────────────────────────────────────────────────────────────────
   setTab(activeTab);
+
+  // Wire PDF export button
+  const exportPdfBtn = document.getElementById('exportPdfBtn');
+  if (exportPdfBtn) {
+    exportPdfBtn.addEventListener('click', exportAllTabsPDF);
+  }
 
 })();

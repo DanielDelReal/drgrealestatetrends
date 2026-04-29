@@ -2110,3 +2110,37 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
 .chart-panel--full {
   grid-column: 1 / -1;
 }
+
+/* ─── PDF EXPORT BUTTON ──────────────────────────────────────────────────────── */
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.export-pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.85);
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.export-pdf-btn:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.5);
+  color: #fff;
+}
+.export-pdf-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
