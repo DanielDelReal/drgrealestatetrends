@@ -1472,7 +1472,25 @@
       </svg>
       Publish to PDF — Investor Brief`;
     pdfBtn.addEventListener('click', () => exportInvestorBriefPDF(scored, sc));
-    app.insertBefore(pdfBtn, app.firstChild);
+
+    // ─── SAVE AS IMAGE BUTTON ───────────────────────────────────────────────────
+    const imgBtn = document.createElement('button');
+    imgBtn.className = 'img-export-btn';
+    imgBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+      </svg>
+      Save as Image`;
+    imgBtn.addEventListener('click', () => exportScreenerImage(scored));
+
+    // Wrap both buttons in a flex row
+    const btnRow = document.createElement('div');
+    btnRow.className = 'export-btn-row';
+    btnRow.appendChild(pdfBtn);
+    btnRow.appendChild(imgBtn);
+    app.insertBefore(btnRow, app.firstChild);
   }
 
   // ─── PDF EXPORT FUNCTION ──────────────────────────────────────────────────────
@@ -1751,6 +1769,166 @@
     win.document.close();
     win.focus();
     setTimeout(() => win.print(), 800);
+  }
+
+  // ─── SAVE AS IMAGE FUNCTION ───────────────────────────────────────────────────
+  function exportScreenerImage(scored) {
+    // Build an off-screen canvas-friendly HTML snapshot of the screener
+    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    function tierColor(tier) {
+      if (tier === 'STRONG OPPORTUNITY') return '#c0392b';
+      if (tier === 'MONITOR') return '#e67e22';
+      return '#27ae60';
+    }
+    function leverageText(gap) {
+      if (gap >= 0.5) return `+${gap.toFixed(1)}% Positive`;
+      if (gap >= 0) return `${gap.toFixed(1)}% Breakeven`;
+      return `${gap.toFixed(1)}% Negative`;
+    }
+    function leverageBg(gap) {
+      if (gap >= 0.5) return '#d4edda'; if (gap >= 0) return '#fff3cd'; return '#f8d7da';
+    }
+    function leverageFg(gap) {
+      if (gap >= 0.5) return '#155724'; if (gap >= 0) return '#856404'; return '#721c24';
+    }
+    function vintageColor(risk) {
+      if (risk === 'HIGH') return '#c0392b'; if (risk === 'MEDIUM') return '#e67e22'; return '#27ae60';
+    }
+
+    const strong = scored.filter(c => c.tier === 'STRONG OPPORTUNITY');
+    const monitor = scored.filter(c => c.tier === 'MONITOR');
+    const stable = scored.filter(c => c.tier === 'STABLE / PASS');
+
+    function buildRows(list, bgHeader, labelColor) {
+      if (!list.length) return '';
+      const label = list[0].tier;
+      const emoji = label === 'STRONG OPPORTUNITY' ? '🔴' : label === 'MONITOR' ? '🟠' : '🟢';
+      const rows = list.map(c => `
+        <tr style="border-bottom:1px solid #e8e0d4;">
+          <td style="padding:6px 8px;font-weight:700;font-size:11px;white-space:nowrap">${c.city} <span style="font-size:8px;color:#999;font-weight:400">${c.county === 'Stanislaus' ? 'STAN' : 'SJ'}</span></td>
+          <td style="padding:6px 8px;text-align:center;font-size:11px;font-family:monospace;font-weight:700">${c.score}/100</td>
+          <td style="padding:6px 8px;text-align:center"><span style="background:${tierColor(c.tier)};color:#fff;padding:3px 7px;font-size:8px;font-weight:700;border-radius:2px">${c.tier}</span></td>
+          <td style="padding:6px 8px;text-align:center;font-size:11px;font-family:monospace">${c.capRate.toFixed(1)}%</td>
+          <td style="padding:6px 8px;text-align:center"><span style="background:${leverageBg(c.leverageGap)};color:${leverageFg(c.leverageGap)};padding:3px 7px;font-size:8px;font-weight:700;border-radius:2px">${leverageText(c.leverageGap)}</span></td>
+          <td style="padding:6px 8px;text-align:center;font-size:11px">${c.vacancyRate.toFixed(1)}%</td>
+          <td style="padding:6px 8px;text-align:center"><span style="background:${vintageColor(c.loanVintageRisk)};color:#fff;padding:3px 7px;font-size:8px;font-weight:700;border-radius:2px">${c.loanVintageRisk}</span></td>
+          <td style="padding:6px 8px;font-size:9px;color:#555;max-width:200px;line-height:1.4">${c.notes}</td>
+        </tr>`).join('');
+      return `<tr style="background:${bgHeader}"><td colspan="8" style="padding:5px 8px;font-size:9px;font-weight:700;letter-spacing:0.1em;color:${labelColor}">${emoji} ${label} — ${list.length} Market${list.length > 1 ? 's' : ''}</td></tr>${rows}`;
+    }
+
+    const imgHTML = `
+      <div id="screener-capture" style="font-family:'Inter Tight',Arial,sans-serif;background:#fff;padding:24px 28px;width:1100px;">
+        <!-- HEADER -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #B8542E;padding-bottom:12px;margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="background:#B8542E;color:#fff;font-size:18px;font-weight:900;padding:8px 12px;letter-spacing:0.05em">DRG</div>
+            <div>
+              <div style="font-size:15px;font-weight:700">The Del Real Group</div>
+              <div style="font-size:8px;color:#888;letter-spacing:0.1em;text-transform:uppercase">PMZ Real Estate &middot; Stanislaus &amp; San Joaquin Counties</div>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:15px;font-weight:900;letter-spacing:-0.02em">Distressed MF Opportunity Screener</div>
+            <div style="font-size:8px;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-top:2px">Central Valley &middot; 5-Factor Auto-Computed Score</div>
+            <div style="font-size:8px;color:#B8542E;font-weight:700;margin-top:4px">${today} &middot; Source: CoStar + Rentometer Pro</div>
+          </div>
+        </div>
+
+        <!-- LEGEND -->
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;font-size:9px">
+          <strong style="font-size:8px;text-transform:uppercase;letter-spacing:0.1em">Tiers:</strong>
+          <span style="background:#c0392b;color:#fff;padding:3px 8px;font-size:8px;font-weight:700;border-radius:2px">STRONG OPPORTUNITY</span>
+          <span style="color:#555">≥60 pts — Negative leverage, motivated sellers probable</span>
+          <span style="margin:0 4px;color:#ccc">|</span>
+          <span style="background:#e67e22;color:#fff;padding:3px 8px;font-size:8px;font-weight:700;border-radius:2px">MONITOR</span>
+          <span style="color:#555">35–59 pts — Stress building</span>
+          <span style="margin:0 4px;color:#ccc">|</span>
+          <span style="background:#27ae60;color:#fff;padding:3px 8px;font-size:8px;font-weight:700;border-radius:2px">STABLE</span>
+          <span style="color:#555">&lt;35 pts — Fundamentals intact</span>
+        </div>
+
+        <!-- TABLE -->
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px">
+          <thead>
+            <tr style="background:#1a2a3a;color:#fff">
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:left">CITY</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">SCORE</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">TIER</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">CAP RATE</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">LEVERAGE GAP</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">VACANCY</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:center">VINTAGE RISK</th>
+              <th style="padding:7px 8px;font-size:9px;font-weight:700;letter-spacing:0.08em;text-align:left">KEY ISSUE</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${buildRows(strong, '#fdf0ef', '#c0392b')}
+            ${buildRows(monitor, '#fef9f0', '#b8610a')}
+            ${buildRows(stable, '#f0faf4', '#1a7a42')}
+          </tbody>
+        </table>
+
+        <!-- FOOTER -->
+        <div style="border-top:1px solid #e8e0d4;padding-top:8px;display:flex;justify-content:space-between;align-items:flex-end">
+          <div style="font-size:7.5px;color:#aaa;line-height:1.6;max-width:70%">
+            <strong style="color:#888">Sources:</strong> CoStar Multifamily Analytics (${today}) &middot; Mortgage Bankers Association CREF Maturity Report (Mar 2026) &middot; Rentometer Pro API &middot;
+            Screener scores auto-computed using a 5-factor model (Leverage Gap, Vacancy Trend, Absorption, Loan Vintage Risk, Supply Pipeline). For informational purposes only; not investment advice.
+          </div>
+          <div style="font-size:9px;font-weight:700;color:#B8542E;text-align:right">
+            The Del Real Group &middot; PMZ Real Estate<br>
+            <span style="font-size:7.5px;font-weight:400;color:#aaa">drgrealestatetrends.com</span>
+          </div>
+        </div>
+      </div>`;
+
+    // Inject off-screen container
+    const container = document.createElement('div');
+    container.style.cssText = 'position:fixed;left:-9999px;top:0;z-index:-1;';
+    container.innerHTML = imgHTML;
+    document.body.appendChild(container);
+
+    const target = container.querySelector('#screener-capture');
+
+    // Show loading state on button
+    const btn = document.querySelector('.img-export-btn');
+    const origText = btn.innerHTML;
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Generating...`;
+    btn.disabled = true;
+
+    if (typeof html2canvas === 'undefined') {
+      alert('html2canvas library not loaded. Please refresh the page and try again.');
+      document.body.removeChild(container);
+      btn.innerHTML = origText;
+      btn.disabled = false;
+      return;
+    }
+
+    html2canvas(target, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      width: 1100,
+      windowWidth: 1200
+    }).then(canvas => {
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0,10);
+      link.download = `DRG_Distressed_MF_Screener_${dateStr}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      document.body.removeChild(container);
+      btn.innerHTML = origText;
+      btn.disabled = false;
+    }).catch(err => {
+      console.error('html2canvas error:', err);
+      alert('Image export failed. Please try again.');
+      document.body.removeChild(container);
+      btn.innerHTML = origText;
+      btn.disabled = false;
+    });
   }
 
   function renderTab(idx) {

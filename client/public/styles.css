@@ -1642,3 +1642,43 @@ body {
 .pdf-export-btn svg {
   flex-shrink: 0;
 }
+
+/* ─── EXPORT BUTTON ROW ──────────────────────────────────────────────────────── */
+.export-btn-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.img-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #1a2a3a;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.img-export-btn:hover {
+  background: #2c4a6a;
+}
+
+.img-export-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Override the old single-button margin when inside the row */
+.export-btn-row .pdf-export-btn {
+  margin-bottom: 0;
+}
