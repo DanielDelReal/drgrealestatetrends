@@ -601,9 +601,171 @@
     app.innerHTML = html;
   }
 
-  // ─── RENDER DISPATCHER ───────────────────────────────────────────────────────
+  // ─── TAB 7: RENT COMPS ─────────────────────────────────────────────────────
+  function renderTab6() {
+    const rc = D.rentComps;
+    const BEDS = ['Studio', '1BR', '2BR', '3BR', '4BR+'];
+    const TYPES = ['apartment', 'house'];
+    const TYPE_LABELS = { apartment: 'Apartment / Condo', house: 'House / Duplex' };
+
+    // Active filter state
+    let activeBtype = 'apartment';
+    let activeBed   = '2BR';
+
+    function fmtRent(v) {
+      return v ? '$' + v.toLocaleString() : '—';
+    }
+
+    function sampleBadge(n) {
+      if (!n) return '';
+      const cls = n >= 10 ? 'sample-hi' : n >= 5 ? 'sample-mid' : 'sample-lo';
+      return `<span class="sample-badge ${cls}">${n} comps</span>`;
+    }
+
+    function confidencePill(n) {
+      if (!n || n < 3) return `<span class="conf-pill conf-none">No Data</span>`;
+      if (n >= 15) return `<span class="conf-pill conf-hi">High</span>`;
+      if (n >= 7)  return `<span class="conf-pill conf-mid">Medium</span>`;
+      return `<span class="conf-pill conf-lo">Low</span>`;
+    }
+
+    function rentBar(median, cityMax) {
+      if (!median || !cityMax) return '';
+      const pct = Math.min(100, (median / cityMax) * 100).toFixed(1);
+      return `<div class="rent-bar-wrap"><div class="rent-bar-fill" style="width:${pct}%"></div></div>`;
+    }
+
+    function buildTable(btype, bed) {
+      // Find max median for bar scaling
+      const vals = rc.cities.map(c => c[btype][bed] ? c[btype][bed].median : 0);
+      const maxVal = Math.max(...vals.filter(Boolean)) || 1;
+
+      let rows = '';
+      rc.cities.forEach(city => {
+        const d = city[btype][bed];
+        if (!d) {
+          rows += `<tr class="rc-row rc-row-null">
+            <td class="rc-city">${city.name}</td>
+            <td colspan="6" class="rc-no-data">— Insufficient data for this combination</td>
+          </tr>`;
+          return;
+        }
+        const spread = d.p25 && d.p75 ? `$${d.p25.toLocaleString()} – $${d.p75.toLocaleString()}` : '—';
+        rows += `<tr class="rc-row">
+          <td class="rc-city">${city.name}</td>
+          <td class="rc-median">${fmtRent(d.median)}
+            ${rentBar(d.median, maxVal)}
+          </td>
+          <td class="rc-mean">${fmtRent(d.mean)}</td>
+          <td class="rc-spread">${spread}</td>
+          <td class="rc-range">$${d.min.toLocaleString()} – $${d.max.toLocaleString()}</td>
+          <td class="rc-conf">${confidencePill(d.samples)}</td>
+          <td class="rc-samples">${sampleBadge(d.samples)}<br><span class="rc-radius">${d.radius} mi</span></td>
+        </tr>`;
+      });
+
+      return `<table class="rc-table">
+        <thead>
+          <tr>
+            <th>City</th>
+            <th>Median Rent</th>
+            <th>Mean Rent</th>
+            <th>25th–75th Pct</th>
+            <th>Full Range</th>
+            <th>Confidence</th>
+            <th>Comps / Radius</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    function buildSummaryGrid(btype) {
+      // City-level summary: one card per city, all beds
+      let cards = '';
+      rc.cities.forEach(city => {
+        let rows = '';
+        BEDS.forEach(bed => {
+          const d = city[btype][bed];
+          rows += `<tr>
+            <td class="sg-bed">${bed}</td>
+            <td class="sg-val">${d ? fmtRent(d.median) : '—'}</td>
+            <td class="sg-n">${d ? d.samples : ''}</td>
+          </tr>`;
+        });
+        cards += `<div class="sg-card">
+          <div class="sg-city">${city.name}</div>
+          <table class="sg-table">
+            <thead><tr><th>Beds</th><th>Median</th><th>n</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      });
+      return `<div class="sg-grid">${cards}</div>`;
+    }
+
+    function buildView() {
+      let html = sectionHeader('07', 'Rent Comps — Stanislaus County',
+        `Source: Rentometer Pro API · Pulled ${rc.pulledDate} · 9 Cities`);
+
+      // Costar vacancy note
+      html += `<div class="rc-costar-note">
+        <span class="rc-costar-icon">ⓘ</span>
+        <strong>Vacancy &amp; Available Units:</strong> CoStar multifamily vacancy data will be added here once you export your CoStar Stanislaus County report.
+        Current county-wide vacancy estimate: <strong>~4.4%</strong> (Stanislaus County CEO Housing Report, 2025).
+      </div>`;
+
+      // Type + Bedroom filter bar
+      html += `<div class="rc-filter-bar">
+        <div class="rc-filter-group">
+          <span class="rc-filter-label">Property Type</span>
+          ${TYPES.map(t => `<button class="rc-filter-btn ${t === activeBtype ? 'active' : ''}" data-btype="${t}">${TYPE_LABELS[t]}</button>`).join('')}
+        </div>
+        <div class="rc-filter-group">
+          <span class="rc-filter-label">Bedrooms</span>
+          ${BEDS.map(b => `<button class="rc-filter-btn ${b === activeBed ? 'active' : ''}" data-bed="${b}">${b}</button>`).join('')}
+        </div>
+      </div>`;
+
+      // Detail table
+      html += `<div class="rc-section-title">City-by-City Detail: ${TYPE_LABELS[activeBtype]} · ${activeBed}</div>`;
+      html += buildTable(activeBtype, activeBed);
+
+      // Summary grid
+      html += `<div class="rc-section-title" style="margin-top:2rem">All-Bedroom Summary: ${TYPE_LABELS[activeBtype]}</div>`;
+      html += buildSummaryGrid(activeBtype);
+
+      // Footer note
+      html += `<div class="rc-footer-note">
+        <strong>Data Notes:</strong> All rents are median asking rents from active listings within the specified radius.
+        Confidence is based on sample size: High (≥15 comps), Medium (7–14), Low (3–6), No Data (&lt;3).
+        Smaller cities (Newman, Waterford, Patterson) have limited multifamily inventory; house data is more reliable.
+        Source: Rentometer Pro API · Pulled ${rc.pulledDate}.
+      </div>`;
+
+      app.innerHTML = html;
+
+      // Wire filter buttons
+      app.querySelectorAll('[data-btype]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeBtype = btn.dataset.btype;
+          buildView();
+        });
+      });
+      app.querySelectorAll('[data-bed]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeBed = btn.dataset.bed;
+          buildView();
+        });
+      });
+    }
+
+    buildView();
+  }
+
+  // ─── RENDER DISPATCHER ───────────────────────────────────────────
   function renderTab(idx) {
-    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5];
+    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6];
     if (renderers[idx]) renderers[idx]();
   }
 

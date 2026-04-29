@@ -705,3 +705,232 @@ body {
   stroke: #18181B;
   stroke-width: 1;
 }
+
+/* ─── TAB 07: RENT COMPS ────────────────────────────────────────────────────── */
+
+/* CoStar note banner */
+.rc-costar-note {
+  background: var(--sj-light);
+  border-left: 3px solid var(--sj);
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  font-size: 0.85rem;
+  color: var(--ink-mid);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.rc-costar-icon {
+  font-size: 1rem;
+  color: var(--sj);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Filter bar */
+.rc-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.rc-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.rc-filter-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-right: 4px;
+}
+.rc-filter-btn {
+  background: var(--paper-alt);
+  border: 1px solid var(--rule);
+  color: var(--ink-mid);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.rc-filter-btn:hover {
+  background: var(--stan-light);
+  border-color: var(--stan);
+  color: var(--stan);
+}
+.rc-filter-btn.active {
+  background: var(--stan);
+  border-color: var(--stan);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Section title */
+.rc-section-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-light);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+/* Main rent comps table */
+.rc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+.rc-table thead th {
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 10px;
+  text-align: left;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  white-space: nowrap;
+}
+.rc-table thead th:last-child { border-right: none; }
+.rc-table tbody tr { border-bottom: 1px solid var(--rule-light); }
+.rc-table tbody tr:hover { background: var(--paper-warm); }
+.rc-table td { padding: 8px 10px; vertical-align: middle; }
+.rc-row-null td { color: var(--ink-light); background: var(--paper-alt); }
+.rc-city {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink);
+  white-space: nowrap;
+  min-width: 90px;
+}
+.rc-median {
+  font-weight: 700;
+  color: var(--stan);
+  font-size: 0.9rem;
+  min-width: 130px;
+}
+.rc-mean { color: var(--ink-mid); }
+.rc-spread { color: var(--ink-mid); white-space: nowrap; }
+.rc-range { color: var(--ink-light); font-size: 0.78rem; white-space: nowrap; }
+.rc-no-data { color: var(--ink-light); font-style: italic; font-family: var(--font-ui); }
+
+/* Inline rent bar inside median cell */
+.rent-bar-wrap {
+  height: 4px;
+  background: var(--rule-light);
+  margin-top: 4px;
+  width: 100%;
+  max-width: 120px;
+}
+.rent-bar-fill {
+  height: 4px;
+  background: var(--stan);
+  transition: width 0.3s ease;
+}
+
+/* Confidence pills */
+.conf-pill {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid transparent;
+}
+.conf-hi   { background: var(--green-bg);  color: var(--green); border-color: var(--green); }
+.conf-mid  { background: var(--amber-bg);  color: var(--amber); border-color: var(--amber); }
+.conf-lo   { background: var(--red-bg);    color: var(--red);   border-color: var(--red); }
+.conf-none { background: var(--paper-alt); color: var(--ink-light); border-color: var(--rule); }
+
+/* Sample badges */
+.sample-badge {
+  display: inline-block;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 2px;
+}
+.sample-hi  { background: var(--green-bg);  color: var(--green); }
+.sample-mid { background: var(--amber-bg);  color: var(--amber); }
+.sample-lo  { background: var(--red-bg);    color: var(--red); }
+.rc-radius {
+  font-size: 0.68rem;
+  color: var(--ink-light);
+  font-family: var(--font-mono);
+}
+
+/* Summary grid — 9 city cards */
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.sg-card {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.sg-city {
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+.sg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.sg-table thead th {
+  background: var(--paper-alt);
+  color: var(--ink-light);
+  font-family: var(--font-ui);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.sg-table tbody tr { border-bottom: 1px solid var(--rule-light); }
+.sg-table tbody tr:hover { background: var(--paper-warm); }
+.sg-table td { padding: 4px 8px; }
+.sg-bed { font-family: var(--font-ui); font-size: 0.75rem; font-weight: 600; color: var(--ink-mid); }
+.sg-val { font-weight: 700; color: var(--stan); }
+.sg-n   { color: var(--ink-light); font-size: 0.72rem; text-align: right; }
+
+/* Footer note */
+.rc-footer-note {
+  background: var(--paper-alt);
+  border-top: 2px solid var(--rule);
+  padding: 12px 16px;
+  font-size: 0.78rem;
+  color: var(--ink-mid);
+  margin-top: 8px;
+  line-height: 1.6;
+}
