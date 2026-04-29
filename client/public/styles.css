@@ -2358,6 +2358,69 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   border-color: var(--rule);
 }
 
+/* ── Tab 01 KPI bar — Market Summary tooltip ──────────────────── */
+/* .lmh-tip: any span with data-tip shows a floating tooltip on hover */
+.lmh-tip {
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted currentColor;
+  text-underline-offset: 2px;
+}
+/* Tooltip bubble */
+.lmh-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 220px;
+  max-width: 320px;
+  width: max-content;
+  background: #1E1E24;
+  color: #E4E4E7;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  padding: 8px 11px;
+  border-radius: 4px;
+  border: 1px solid #3F3F46;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  z-index: 9999;
+}
+/* Caret / arrow pointing down toward the text */
+.lmh-tip::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #3F3F46;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  z-index: 9999;
+}
+.lmh-tip:hover::after,
+.lmh-tip:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+/* Prevent tooltip from clipping off the left edge of the panel */
+.lmh-tip:first-child::after {
+  left: 0;
+  transform: none;
+}
+
 /* ── Tab 01 KPI bar — Market Summary narrative ────────────────── */
 /* Accent spans inside the narrative text */
 .lmh-summary-accent {

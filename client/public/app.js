@@ -213,40 +213,68 @@
       trendTitle = 'Supply stable MoM';
     }
 
-    // Auto-generate Market Summary narrative — key phrases wrapped in accent-colored spans
-    // h() wraps a phrase in the county accent color; hg/hr wrap in semantic green/red
-    const h  = (txt) => `<span class="lmh-summary-accent ${colorClass}">${txt}</span>`;
-    const hg = (txt) => `<span class="lmh-summary-good">${txt}</span>`;
-    const hr = (txt) => `<span class="lmh-summary-bad">${txt}</span>`;
+    // Auto-generate Market Summary narrative — key phrases wrapped in accent-colored spans with tooltips
+    // h(txt, tip)  — county accent color
+    // hg(txt, tip) — green (bullish)
+    // hr(txt, tip) — red (bearish)
+    // Tooltip text is stored in data-tip and shown via CSS ::after on hover
+    const esc = (s) => String(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const h  = (txt, tip) => `<span class="lmh-summary-accent ${colorClass} lmh-tip" data-tip="${esc(tip || '')}">${txt}</span>`;
+    const hg = (txt, tip) => `<span class="lmh-summary-good lmh-tip" data-tip="${esc(tip || '')}">${txt}</span>`;
+    const hr = (txt, tip) => `<span class="lmh-summary-bad lmh-tip" data-tip="${esc(tip || '')}">${txt}</span>`;
 
-    const mosTrendRaw = mos < 3 ? 'tight supply' : mos < 5 ? 'balanced supply' : 'elevated supply';
-    const mosTrend = mos < 3 ? h('tight supply') : mos < 5 ? h('balanced supply') : hr('elevated supply');
+    // Months of Supply thresholds: <3 = Seller's, 3–6 = Balanced, >6 = Buyer's
+    const mosTip = mos < 3
+      ? `Months of Supply: ${mos} mo (threshold: <3 mo = Seller's Market). Supply is tight — homes are moving faster than new listings arrive.`
+      : mos < 5
+      ? `Months of Supply: ${mos} mo (threshold: 3–6 mo = Balanced). Neither buyers nor sellers hold a clear advantage.`
+      : `Months of Supply: ${mos} mo (threshold: >6 mo = Buyer's Market). Elevated supply gives buyers more negotiating power.`;
+    const mosTrend = mos < 3 ? h('tight supply', mosTip) : mos < 5 ? h('balanced supply', mosTip) : hr('elevated supply', mosTip);
 
-    // Price trend — up = accent, down = red, flat = plain
+    // Months of Supply value tooltip
+    const moValTip = `Current Months of Supply: ${mos} mo. Previous month: ${mosPrev} mo (${mosDiff > 0 ? '+' : ''}${mosDiff} mo MoM). Threshold: <3 Seller's | 3–6 Balanced | >6 Buyer's.`;
+
+    // Price trend
     const priceTrendPlain = mpDir === 'up'
       ? `prices up $${Math.abs(mpDiff)}K MoM`
       : mpDir === 'down' ? `prices down $${Math.abs(mpDiff)}K MoM` : 'prices flat MoM';
+    const priceTip = `Median Sale Price: $${mp}K this month vs $${mpPrev}K last month (${mpDiff >= 0 ? '+' : ''}$${mpDiff}K MoM). Source: Redfin Data Center.`;
     const priceTrend = mpDir === 'up'
-      ? h(`prices up $${Math.abs(mpDiff)}K MoM`)
-      : mpDir === 'down' ? hr(`prices down $${Math.abs(mpDiff)}K MoM`) : 'prices flat MoM';
+      ? h(`prices up $${Math.abs(mpDiff)}K MoM`, priceTip)
+      : mpDir === 'down' ? hr(`prices down $${Math.abs(mpDiff)}K MoM`, priceTip) : 'prices flat MoM';
 
-    // Inventory trend — tightening = good (green), rising = neutral (accent)
+    // Median price value tooltip
+    const medTip = `Median Sale Price: $${mp}K. Median List Price: $${mlp}K. Sale-to-List spread: ${spreadLabel}. Source: Redfin Data Center.`;
+
+    // Inventory trend
+    const invTip = invDir === 'up'
+      ? `Active Inventory: ${inv} units this month vs ${invPrev} last month (+${Math.abs(invDiff)} units MoM). Rising inventory can signal softening demand.`
+      : invDir === 'down'
+      ? `Active Inventory: ${inv} units this month vs ${invPrev} last month (${invDiff} units MoM). Tightening inventory supports price stability.`
+      : `Active Inventory: ${inv} units, unchanged MoM.`;
     const invTrend = invDir === 'up'
-      ? h(`inventory rising (+${Math.abs(invDiff)} units)`)
-      : invDir === 'down' ? hg(`inventory tightening (${invDiff} units)`) : 'inventory stable';
+      ? h(`inventory rising (+${Math.abs(invDiff)} units)`, invTip)
+      : invDir === 'down' ? hg(`inventory tightening (${invDiff} units)`, invTip) : 'inventory stable';
 
-    // Sentiment note — sold above list = green, price reductions = red, ratio = plain
+    // Sentiment note
+    const salTip = `Sold Above List: ${sal}% of closed sales this month exceeded the list price. Threshold: >40% = strong seller demand. Previous month: ${salPrev}% (${salDiff >= 0 ? '+' : ''}${salDiff}pp MoM).`;
+    const pdropTip = `Price Drop Rate: ${pdrop}% of active listings reduced their price this month. Threshold: >30% = notable seller concessions. Previous month: ${pdropPrev}% (${pdropDiff >= 0 ? '+' : ''}${pdropDiff}pp MoM).`;
+    const lsrTip = `Sale-to-List Ratio: ${lsr}% — homes sold at ${lsr}% of their list price on average. 100% = sold at exactly list price. Previous month: ${lsrPrev}% (${lsrDiff >= 0 ? '+' : ''}${lsrDiff}pp MoM).`;
     const sentimentNote = sal > 40
-      ? hg(`${sal}% of homes sold above asking`)
-      : pdrop > 30 ? hr(`${pdrop}% of listings saw price reductions`) : `sale-to-list ratio at ${lsr}%`;
+      ? hg(`${sal}% of homes sold above asking`, salTip)
+      : pdrop > 30 ? hr(`${pdrop}% of listings saw price reductions`, pdropTip) : `<span class="lmh-tip" data-tip="${esc(lsrTip)}">sale-to-list ratio at ${lsr}%</span>`;
 
-    // Market condition label colored by type
+    // Market condition label
+    const condTip = condClass === 'lmh-cond--sellers'
+      ? `Seller's Market: Months of Supply < 3 mo (currently ${mos} mo). Demand exceeds supply — expect faster sales and upward price pressure.`
+      : condClass === 'lmh-cond--buyers'
+      ? `Buyer's Market: Months of Supply > 6 mo (currently ${mos} mo). Supply exceeds demand — buyers have more negotiating leverage.`
+      : `Balanced Market: Months of Supply 3–6 mo (currently ${mos} mo). Supply and demand are roughly in equilibrium.`;
     const condLabelFmt = condClass === 'lmh-cond--sellers'
-      ? h(condLabel)
-      : condClass === 'lmh-cond--buyers' ? hr(condLabel) : condLabel;
+      ? h(condLabel, condTip)
+      : condClass === 'lmh-cond--buyers' ? hr(condLabel, condTip) : `<span class="lmh-tip" data-tip="${esc(condTip)}">${condLabel}</span>`;
 
-    const priceTrendCap = priceTrendPlain.charAt(0).toUpperCase() + priceTrendPlain.slice(1);
-    const summaryText = `${condLabelFmt} conditions with ${mosTrend} (${h(mos + ' mo')}). ${priceTrend.replace(priceTrend[0], priceTrend[0].toUpperCase())} to ${h('$' + mp + 'K median')}, ${invTrend}. ${sentimentNote}.`;
+    const summaryText = `${condLabelFmt} conditions with ${mosTrend} (${h(mos + ' mo', moValTip)}). ${priceTrend.replace(priceTrend[0], priceTrend[0].toUpperCase())} to ${h('$' + mp + 'K median', medTip)}, ${invTrend}. ${sentimentNote}.`;
 
     const dateDateBadge = dataDate ? `<span class="lmh-data-date">Data: ${dataDate}</span>` : '';
     return `<div class="lmh-county-panel ${colorClass}">
