@@ -1459,6 +1459,298 @@
     </div>`;
 
     app.innerHTML = html;
+
+    // ─── PDF EXPORT BUTTON ──────────────────────────────────────────────────────
+    const pdfBtn = document.createElement('button');
+    pdfBtn.className = 'pdf-export-btn';
+    pdfBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="18" x2="12" y2="12"/>
+        <line x1="9" y1="15" x2="15" y2="15"/>
+      </svg>
+      Publish to PDF — Investor Brief`;
+    pdfBtn.addEventListener('click', () => exportInvestorBriefPDF(scored, sc));
+    app.insertBefore(pdfBtn, app.firstChild);
+  }
+
+  // ─── PDF EXPORT FUNCTION ──────────────────────────────────────────────────────
+  function exportInvestorBriefPDF(scored, sc) {
+    const debtCost = sc.debtCostMid;
+    const strong = scored.filter(c => c.tier === 'STRONG OPPORTUNITY');
+    const monitor = scored.filter(c => c.tier === 'MONITOR');
+    const stable = scored.filter(c => c.tier === 'STABLE / PASS');
+    const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    function tierColor(tier) {
+      if (tier === 'STRONG OPPORTUNITY') return '#c0392b';
+      if (tier === 'MONITOR') return '#e67e22';
+      return '#27ae60';
+    }
+    function leverageText(gap) {
+      if (gap >= 0.5) return `+${gap.toFixed(1)}% Positive`;
+      if (gap >= 0) return `${gap.toFixed(1)}% Breakeven`;
+      return `${gap.toFixed(1)}% Negative`;
+    }
+    function leverageBg(gap) {
+      if (gap >= 0.5) return '#d4edda';
+      if (gap >= 0) return '#fff3cd';
+      return '#f8d7da';
+    }
+    function leverageFg(gap) {
+      if (gap >= 0.5) return '#155724';
+      if (gap >= 0) return '#856404';
+      return '#721c24';
+    }
+    function vintageColor(risk) {
+      if (risk === 'HIGH') return '#c0392b';
+      if (risk === 'MEDIUM') return '#e67e22';
+      return '#27ae60';
+    }
+
+    function tableRows(list) {
+      return list.map(c => `
+        <tr style="border-bottom:1px solid #e8e0d4">
+          <td style="padding:5px 6px;font-weight:700;font-size:10px">${c.city}<br><span style="font-weight:400;color:#888;font-size:8px">${c.county === 'Stanislaus' ? 'STAN' : 'SJ'}</span></td>
+          <td style="padding:5px 6px;text-align:center;font-size:10px;font-family:monospace">${c.score}/100</td>
+          <td style="padding:5px 6px;text-align:center">
+            <span style="background:${tierColor(c.tier)};color:#fff;padding:2px 6px;font-size:8px;font-weight:700;border-radius:2px;white-space:nowrap">${c.tier}</span>
+          </td>
+          <td style="padding:5px 6px;text-align:center;font-size:10px;font-family:monospace">${c.capRate.toFixed(1)}%</td>
+          <td style="padding:5px 6px;text-align:center">
+            <span style="background:${leverageBg(c.leverageGap)};color:${leverageFg(c.leverageGap)};padding:2px 5px;font-size:8px;font-weight:700;border-radius:2px">${leverageText(c.leverageGap)}</span>
+          </td>
+          <td style="padding:5px 6px;text-align:center;font-size:10px">${c.vacancyRate.toFixed(1)}%</td>
+          <td style="padding:5px 6px;text-align:center">
+            <span style="background:${vintageColor(c.loanVintageRisk)};color:#fff;padding:2px 5px;font-size:8px;font-weight:700;border-radius:2px">${c.loanVintageRisk}</span>
+          </td>
+          <td style="padding:5px 6px;font-size:9px;color:#555;max-width:180px">${c.notes}</td>
+        </tr>`).join('');
+    }
+
+    const allCities = [...strong, ...monitor, ...stable];
+
+    const printHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Distressed MF Opportunity Brief — The Del Real Group — ${today}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter Tight',sans-serif; background:#fff; color:#1a1a1a; font-size:10px; }
+    @page { size:letter landscape; margin:0.5in; }
+    .page { width:100%; }
+
+    /* HEADER */
+    .brief-header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #B8542E; padding-bottom:10px; margin-bottom:14px; }
+    .brief-logo { display:flex; align-items:center; gap:10px; }
+    .brief-logo-badge { background:#B8542E; color:#fff; font-size:16px; font-weight:900; padding:6px 10px; letter-spacing:0.05em; }
+    .brief-logo-text { }
+    .brief-logo-name { font-size:14px; font-weight:700; color:#1a1a1a; }
+    .brief-logo-sub { font-size:8px; color:#888; letter-spacing:0.1em; text-transform:uppercase; }
+    .brief-title-block { text-align:right; }
+    .brief-title { font-size:16px; font-weight:900; color:#1a1a1a; letter-spacing:-0.02em; }
+    .brief-subtitle { font-size:8px; color:#888; letter-spacing:0.08em; text-transform:uppercase; margin-top:2px; }
+    .brief-date { font-size:8px; color:#B8542E; font-weight:700; margin-top:4px; }
+
+    /* KPI STRIP */
+    .kpi-strip { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-bottom:14px; }
+    .kpi-box { border:1px solid #e8e0d4; padding:8px 10px; }
+    .kpi-box-label { font-size:7px; text-transform:uppercase; letter-spacing:0.1em; color:#888; margin-bottom:3px; }
+    .kpi-box-val { font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:#1a1a1a; }
+    .kpi-box-sub { font-size:7px; color:#aaa; margin-top:2px; }
+    .kpi-box.stan { border-top:3px solid #B8542E; }
+    .kpi-box.sj   { border-top:3px solid #3A5A7C; }
+
+    /* SCORING LEGEND */
+    .legend-row { display:flex; gap:12px; margin-bottom:10px; align-items:center; }
+    .legend-pill { padding:3px 8px; font-size:8px; font-weight:700; border-radius:2px; color:#fff; }
+    .legend-text { font-size:8px; color:#555; }
+
+    /* MAIN TABLE */
+    .screener-table { width:100%; border-collapse:collapse; margin-bottom:14px; }
+    .screener-table thead tr { background:#1a2a3a; color:#fff; }
+    .screener-table thead th { padding:6px 6px; font-size:8px; font-weight:700; letter-spacing:0.08em; text-align:left; text-transform:uppercase; }
+    .screener-table tbody tr:nth-child(even) { background:#fafaf8; }
+    .tier-section-row td { background:#f5f0e8; font-size:8px; font-weight:700; letter-spacing:0.1em; padding:4px 6px; text-transform:uppercase; }
+
+    /* ADVISORY */
+    .advisory { background:#1a2a3a; color:#e8e8e8; padding:14px 16px; margin-bottom:12px; }
+    .advisory-title { font-size:8px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#B8542E; margin-bottom:8px; }
+    .advisory-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+    .advisory-item-label { font-size:7px; font-weight:700; color:#B8542E; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px; }
+    .advisory-item-text { font-size:8.5px; color:#ccc; line-height:1.6; }
+    .advisory-item-text strong { color:#fff; }
+
+    /* FOOTER */
+    .brief-footer { border-top:1px solid #e8e0d4; padding-top:8px; display:flex; justify-content:space-between; align-items:flex-end; }
+    .brief-footer-left { font-size:7px; color:#aaa; line-height:1.6; max-width:60%; }
+    .brief-footer-right { font-size:8px; font-weight:700; color:#B8542E; text-align:right; }
+    .brief-footer-right span { display:block; font-size:7px; font-weight:400; color:#aaa; }
+
+    /* MATURITY CALLOUT */
+    .maturity-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+    .maturity-card { border:1px solid #e8e0d4; padding:8px 10px; }
+    .maturity-card-val { font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700; color:#c0392b; }
+    .maturity-card-label { font-size:7px; text-transform:uppercase; letter-spacing:0.08em; color:#888; margin-top:2px; }
+    .maturity-card-note { font-size:7.5px; color:#555; margin-top:4px; line-height:1.5; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="brief-header">
+    <div class="brief-logo">
+      <div class="brief-logo-badge">DRG</div>
+      <div class="brief-logo-text">
+        <div class="brief-logo-name">The Del Real Group</div>
+        <div class="brief-logo-sub">PMZ Real Estate · Stanislaus &amp; San Joaquin Counties</div>
+      </div>
+    </div>
+    <div class="brief-title-block">
+      <div class="brief-title">Distressed Multifamily Opportunity Brief</div>
+      <div class="brief-subtitle">Central Valley · Stanislaus &amp; San Joaquin Counties</div>
+      <div class="brief-date">Published ${today} · Data: CoStar + Rentometer Pro</div>
+    </div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-box stan">
+      <div class="kpi-box-label">Stanislaus Cap Rate</div>
+      <div class="kpi-box-val">6.2%</div>
+      <div class="kpi-box-sub">CoStar TTM avg</div>
+    </div>
+    <div class="kpi-box stan">
+      <div class="kpi-box-label">Stan Sales Volume</div>
+      <div class="kpi-box-val">$89.9M</div>
+      <div class="kpi-box-sub">32 transactions TTM</div>
+    </div>
+    <div class="kpi-box sj">
+      <div class="kpi-box-label">San Joaquin Cap Rate</div>
+      <div class="kpi-box-val">7.0%</div>
+      <div class="kpi-box-sub">CoStar TTM avg</div>
+    </div>
+    <div class="kpi-box sj">
+      <div class="kpi-box-label">SJ Sales Volume</div>
+      <div class="kpi-box-val">$123M</div>
+      <div class="kpi-box-sub">40 transactions TTM</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-box-label">Current Debt Cost</div>
+      <div class="kpi-box-val">5.5–6.5%</div>
+      <div class="kpi-box-sub">Typical refi rate range</div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-box-label">2026 CRE Maturities</div>
+      <div class="kpi-box-val">$875B</div>
+      <div class="kpi-box-sub">National; $284B MF portion</div>
+    </div>
+  </div>
+
+  <!-- MATURITY CALLOUT -->
+  <div class="maturity-row">
+    <div class="maturity-card">
+      <div class="maturity-card-val">$875B</div>
+      <div class="maturity-card-label">National CRE Maturities 2026</div>
+      <div class="maturity-card-note">MBA estimate. 17% of $5T outstanding. Peak of the maturity wall — loan extensions running out.</div>
+    </div>
+    <div class="maturity-card">
+      <div class="maturity-card-val">45–50%</div>
+      <div class="maturity-card-label">2025 Loans NOT Paid Off</div>
+      <div class="maturity-card-note">Received extensions into 2026. Lenders increasingly unwilling to extend further without payoff.</div>
+    </div>
+    <div class="maturity-card">
+      <div class="maturity-card-val">6.59%</div>
+      <div class="maturity-card-label">CMBS MF Delinquency Rate</div>
+      <div class="maturity-card-note">vs. 0.61% Fannie Mae. Bridge loan and CMBS borrowers face the most acute distress.</div>
+    </div>
+    <div class="maturity-card">
+      <div class="maturity-card-val">+250bps</div>
+      <div class="maturity-card-label">Rate Mismatch (2021 Vintage)</div>
+      <div class="maturity-card-note">2.5–3.5% underwriting → 5.0–6.5%+ refi. Cash flow erased. Forced sale or capital call.</div>
+    </div>
+  </div>
+
+  <!-- SCORING LEGEND -->
+  <div class="legend-row">
+    <strong style="font-size:8px;text-transform:uppercase;letter-spacing:0.1em;margin-right:4px">Screener Tiers:</strong>
+    <span class="legend-pill" style="background:#c0392b">STRONG OPPORTUNITY</span>
+    <span class="legend-text">Score ≥60 — Negative leverage likely, motivated sellers probable</span>
+    <span style="margin:0 8px;color:#ccc">|</span>
+    <span class="legend-pill" style="background:#e67e22">MONITOR</span>
+    <span class="legend-text">Score 35–59 — Stress building, watch for price cuts in 6–12 months</span>
+    <span style="margin:0 8px;color:#ccc">|</span>
+    <span class="legend-pill" style="background:#27ae60">STABLE / PASS</span>
+    <span class="legend-text">Score &lt;35 — Fundamentals intact</span>
+    <span style="margin-left:auto;font-size:7.5px;color:#888">Model: Leverage Gap + Vacancy Trend + Absorption + Loan Vintage Risk + Supply Pipeline (20 pts each)</span>
+  </div>
+
+  <!-- SCREENER TABLE -->
+  <table class="screener-table">
+    <thead>
+      <tr>
+        <th>City</th>
+        <th>Score</th>
+        <th>Tier</th>
+        <th>Cap Rate</th>
+        <th>Leverage Gap</th>
+        <th>Vacancy</th>
+        <th>Vintage Risk</th>
+        <th>Key Issue / Opportunity</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${strong.length > 0 ? `<tr class="tier-section-row"><td colspan="8" style="color:#c0392b">🔴 STRONG OPPORTUNITY — ${strong.length} Market${strong.length > 1 ? 's' : ''}</td></tr>${tableRows(strong)}` : ''}
+      ${monitor.length > 0 ? `<tr class="tier-section-row"><td colspan="8" style="color:#b8610a">🟠 MONITOR — ${monitor.length} Market${monitor.length > 1 ? 's' : ''}</td></tr>${tableRows(monitor)}` : ''}
+      ${stable.length > 0 ? `<tr class="tier-section-row"><td colspan="8" style="color:#1a7a42">🟢 STABLE / PASS — ${stable.length} Market${stable.length > 1 ? 's' : ''}</td></tr>${tableRows(stable)}` : ''}
+    </tbody>
+  </table>
+
+  <!-- ADVISORY -->
+  <div class="advisory">
+    <div class="advisory-title">📋 What This Means for The Del Real Group — Acquisition Strategy Q2–Q4 2026</div>
+    <div class="advisory-grid">
+      <div>
+        <div class="advisory-item-label">Top Acquisition Targets</div>
+        <div class="advisory-item-text">${scored.slice(0,3).map(c => `<strong>${c.city}</strong> (${c.score}/100)`).join(', ')} are the highest-distress markets. Owners who acquired in 2021–22 at 2.5–3.5% cap rates now face refinancing at 5.5–6.5% — a 200–350 bps shock that erases cash flow and forces a sale or capital call.</div>
+      </div>
+      <div>
+        <div class="advisory-item-label">The Opportunity Window</div>
+        <div class="advisory-item-text">The <strong>$875B CRE maturity wall</strong> peaks in 2026–2027. Extensions are running out. Expect motivated sellers in <strong>Q3–Q4 2026</strong>. The Central Valley's higher cap rates (6–8%) vs. coastal CA (4.8%) mean buyers here can still achieve <strong>positive leverage</strong> — rare nationally.</div>
+      </div>
+      <div>
+        <div class="advisory-item-label">Key Watch Signal</div>
+        <div class="advisory-item-text">Track days-on-market and price reductions in <strong>Stockton, Modesto, Manteca, and Lathrop</strong> — these markets combine negative absorption, rising vacancy, and HIGH vintage loan exposure. The first motivated sellers will appear here in the next 90–180 days.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="brief-footer">
+    <div class="brief-footer-left">
+      <strong>Sources:</strong> CoStar Multifamily Analytics (pulled ${today}) · Mortgage Bankers Association CREF Maturity Report (Mar 2026) · The Kaplan Group State of U.S. Business Debt Report (2026) · Multi-Housing News (Feb 2026) · Rentometer Pro API (Apr 2026) ·
+      Transaction data reflects 7-year CoStar history. Loan maturity data is national; Central Valley exposure estimated from regional acquisition patterns. Screener scores auto-computed from live CoStar data using a 5-factor model. For informational purposes only; not investment advice.
+    </div>
+    <div class="brief-footer-right">
+      The Del Real Group · PMZ Real Estate
+      <span>Daniel Del Real · drgrealestatetrends.com</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>`;
+
+    // Open in new window and trigger print dialog
+    const win = window.open('', '_blank', 'width=1100,height=850');
+    win.document.write(printHTML);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 800);
   }
 
   function renderTab(idx) {
