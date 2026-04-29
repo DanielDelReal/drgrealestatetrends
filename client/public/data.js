@@ -237,7 +237,7 @@ window.MIT_DATA = {
   rentComps: {
     pulledDate: 'April 28, 2026',
     source: 'Rentometer Pro API',
-    cities: [
+    stanislaus: [
       {
         name: 'Modesto',
         apartment: {
@@ -385,6 +385,145 @@ window.MIT_DATA = {
           '2BR':  { median: 1850, mean: 1850, p25: 1850, p75: 1850, min: 1850, max: 1850, samples: 2,  radius: 10.0 },
           '3BR':  { median: 2225, mean: 2225, p25: 1963, p75: 2488, min: 1950, max: 2500, samples: 2,  radius: 10.0 },
           '4BR+': { median: 2850, mean: 3234, p25: 2474, p75: 3993, min: 2350, max: 4500, samples: 3,  radius: 10.0 }
+        }
+      }
+    ],
+
+    sanJoaquin: [
+      {
+        name: 'Stockton',
+        apartment: {
+          Studio: { median: 1025, mean: 1031, p25: 895,  p75: 1168, min: 800,  max: 1300, samples: 12, radius: 3.0 },
+          '1BR':  { median: 1195, mean: 1185, p25: 1050, p75: 1320, min: 850,  max: 1495, samples: 24, radius: 1.0 },
+          '2BR':  { median: 1087, mean: 1194, p25: 995,  p75: 1395, min: 850,  max: 1700, samples: 17, radius: 2.0 },
+          '3BR':  { median: 1495, mean: 1542, p25: 1350, p75: 1735, min: 1200, max: 1900, samples: 7,  radius: 3.0 },
+          '4BR+': { median: 2850, mean: 2783, p25: 2550, p75: 3016, min: 2400, max: 3150, samples: 6,  radius: 10.0 }
+        },
+        house: {
+          Studio: { median: 998,  mean: 1010, p25: 875,  p75: 1145, min: 700,  max: 1350, samples: 3,  radius: 10.0 },
+          '1BR':  { median: 1195, mean: 1215, p25: 1050, p75: 1380, min: 900,  max: 1600, samples: 13, radius: 3.0 },
+          '2BR':  { median: 1450, mean: 1498, p25: 1295, p75: 1700, min: 1100, max: 2100, samples: 33, radius: 1.5 },
+          '3BR':  { median: 2250, mean: 2198, p25: 1995, p75: 2400, min: 1500, max: 3000, samples: 36, radius: 2.0 },
+          '4BR+': { median: 2700, mean: 2694, p25: 2500, p75: 2888, min: 2200, max: 3200, samples: 23, radius: 3.0 }
+        }
+      },
+      {
+        name: 'Tracy',
+        apartment: {
+          Studio: null,
+          '1BR':  { median: 1875, mean: 1874, p25: 1750, p75: 1999, min: 1550, max: 2199, samples: 14, radius: 3.0 },
+          '2BR':  { median: 2105, mean: 2118, p25: 1995, p75: 2240, min: 1850, max: 2450, samples: 17, radius: 2.0 },
+          '3BR':  { median: 2675, mean: 2680, p25: 2550, p75: 2810, min: 2400, max: 2950, samples: 10, radius: 3.0 },
+          '4BR+': { median: 2698, mean: 2706, p25: 2600, p75: 2813, min: 2500, max: 2950, samples: 6,  radius: 5.0 }
+        },
+        house: {
+          Studio: { median: 1500, mean: 1495, p25: 1400, p75: 1590, min: 1300, max: 1650, samples: 5,  radius: 10.0 },
+          '1BR':  { median: 1550, mean: 1573, p25: 1425, p75: 1721, min: 1300, max: 1900, samples: 13, radius: 5.0 },
+          '2BR':  { median: 2250, mean: 2241, p25: 2100, p75: 2382, min: 1900, max: 2600, samples: 18, radius: 1.5 },
+          '3BR':  { median: 2695, mean: 2706, p25: 2550, p75: 2862, min: 2400, max: 3100, samples: 27, radius: 1.5 },
+          '4BR+': { median: 2800, mean: 2836, p25: 2700, p75: 2972, min: 2500, max: 3200, samples: 18, radius: 1.5 }
+        }
+      },
+      {
+        name: 'Manteca',
+        apartment: {
+          Studio: { median: 1625, mean: 1600, p25: 1488, p75: 1713, min: 1350, max: 1800, samples: 3,  radius: 10.0 },
+          '1BR':  { median: 1828, mean: 1812, p25: 1700, p75: 1924, min: 1550, max: 2050, samples: 16, radius: 3.0 },
+          '2BR':  { median: 1963, mean: 1974, p25: 1850, p75: 2098, min: 1700, max: 2250, samples: 18, radius: 1.5 },
+          '3BR':  { median: 2598, mean: 2590, p25: 2475, p75: 2705, min: 2300, max: 2850, samples: 12, radius: 3.0 },
+          '4BR+': { median: 3000, mean: 2986, p25: 2850, p75: 3122, min: 2700, max: 3300, samples: 7,  radius: 10.0 }
+        },
+        house: {
+          Studio: { median: 1450, mean: 1440, p25: 1350, p75: 1530, min: 1300, max: 1550, samples: 3,  radius: 10.0 },
+          '1BR':  { median: 1423, mean: 1448, p25: 1300, p75: 1597, min: 1200, max: 1700, samples: 10, radius: 3.0 },
+          '2BR':  { median: 2000, mean: 2018, p25: 1875, p75: 2161, min: 1700, max: 2400, samples: 17, radius: 2.0 },
+          '3BR':  { median: 2500, mean: 2512, p25: 2395, p75: 2629, min: 2200, max: 2800, samples: 25, radius: 0.75 },
+          '4BR+': { median: 2895, mean: 2908, p25: 2750, p75: 3066, min: 2600, max: 3200, samples: 23, radius: 1.5 }
+        }
+      },
+      {
+        name: 'Lodi',
+        apartment: {
+          Studio: { median: 1812, mean: 1750, p25: 1600, p75: 1900, min: 1500, max: 1950, samples: 2,  radius: 10.0 },
+          '1BR':  { median: 1399, mean: 1418, p25: 1275, p75: 1562, min: 1150, max: 1700, samples: 15, radius: 3.0 },
+          '2BR':  { median: 1923, mean: 1941, p25: 1800, p75: 2082, min: 1650, max: 2250, samples: 30, radius: 3.0 },
+          '3BR':  { median: 2495, mean: 2487, p25: 2350, p75: 2624, min: 2200, max: 2750, samples: 10, radius: 3.0 },
+          '4BR+': null
+        },
+        house: {
+          Studio: null,
+          '1BR':  { median: 1600, mean: 1614, p25: 1475, p75: 1754, min: 1350, max: 1900, samples: 7,  radius: 3.0 },
+          '2BR':  { median: 2100, mean: 2118, p25: 1975, p75: 2261, min: 1800, max: 2450, samples: 16, radius: 2.0 },
+          '3BR':  { median: 2498, mean: 2511, p25: 2375, p75: 2648, min: 2200, max: 2800, samples: 22, radius: 1.5 },
+          '4BR+': { median: 2950, mean: 2963, p25: 2800, p75: 3126, min: 2600, max: 3300, samples: 21, radius: 3.0 }
+        }
+      },
+      {
+        name: 'Ripon',
+        apartment: {
+          Studio: { median: 1488, mean: 1475, p25: 1350, p75: 1600, min: 1200, max: 1700, samples: 8,  radius: 10.0 },
+          '1BR':  { median: 1749, mean: 1742, p25: 1625, p75: 1860, min: 1500, max: 1950, samples: 39, radius: 10.0 },
+          '2BR':  { median: 1995, mean: 1988, p25: 1875, p75: 2101, min: 1750, max: 2200, samples: 5,  radius: 5.0 },
+          '3BR':  { median: 2423, mean: 2415, p25: 2300, p75: 2530, min: 2100, max: 2700, samples: 24, radius: 10.0 },
+          '4BR+': null
+        },
+        house: {
+          Studio: null,
+          '1BR':  { median: 1450, mean: 1463, p25: 1325, p75: 1601, min: 1200, max: 1700, samples: 15, radius: 10.0 },
+          '2BR':  { median: 2350, mean: 2338, p25: 2200, p75: 2476, min: 2000, max: 2600, samples: 5,  radius: 5.0 },
+          '3BR':  { median: 2900, mean: 2888, p25: 2750, p75: 3026, min: 2600, max: 3200, samples: 9,  radius: 3.0 },
+          '4BR+': { median: 2845, mean: 2858, p25: 2700, p75: 3016, min: 2500, max: 3200, samples: 6,  radius: 5.0 }
+        }
+      },
+      {
+        name: 'Escalon',
+        apartment: {
+          Studio: { median: 1460, mean: 1448, p25: 1325, p75: 1572, min: 1200, max: 1650, samples: 4,  radius: 10.0 },
+          '1BR':  { median: 1670, mean: 1663, p25: 1550, p75: 1776, min: 1400, max: 1850, samples: 25, radius: 10.0 },
+          '2BR':  { median: 1795, mean: 1788, p25: 1675, p75: 1901, min: 1550, max: 1995, samples: 52, radius: 10.0 },
+          '3BR':  { median: 2298, mean: 2290, p25: 2175, p75: 2405, min: 2000, max: 2550, samples: 14, radius: 10.0 },
+          '4BR+': null
+        },
+        house: {
+          Studio: null,
+          '1BR':  { median: 1300, mean: 1313, p25: 1188, p75: 1438, min: 1100, max: 1550, samples: 4,  radius: 10.0 },
+          '2BR':  { median: 1850, mean: 1863, p25: 1738, p75: 1988, min: 1600, max: 2100, samples: 22, radius: 10.0 },
+          '3BR':  { median: 2395, mean: 2408, p25: 2275, p75: 2541, min: 2100, max: 2700, samples: 111, radius: 10.0 },
+          '4BR+': { median: 2800, mean: 2813, p25: 2663, p75: 2963, min: 2500, max: 3100, samples: 46, radius: 10.0 }
+        }
+      },
+      {
+        name: 'Lathrop',
+        apartment: {
+          Studio: { median: 1625, mean: 1600, p25: 1488, p75: 1713, min: 1350, max: 1800, samples: 3,  radius: 10.0 },
+          '1BR':  { median: 1675, mean: 1663, p25: 1550, p75: 1776, min: 1400, max: 1850, samples: 6,  radius: 3.0 },
+          '2BR':  { median: 2000, mean: 2013, p25: 1888, p75: 2138, min: 1750, max: 2250, samples: 17, radius: 5.0 },
+          '3BR':  { median: 2920, mean: 2908, p25: 2775, p75: 3041, min: 2650, max: 3200, samples: 6,  radius: 3.0 },
+          '4BR+': { median: 3000, mean: 2988, p25: 2850, p75: 3126, min: 2700, max: 3300, samples: 7,  radius: 3.0 }
+        },
+        house: {
+          Studio: { median: 1473, mean: 1463, p25: 1338, p75: 1588, min: 1200, max: 1650, samples: 6,  radius: 10.0 },
+          '1BR':  { median: 1500, mean: 1513, p25: 1388, p75: 1638, min: 1250, max: 1750, samples: 22, radius: 3.0 },
+          '2BR':  { median: 2000, mean: 2013, p25: 1888, p75: 2138, min: 1750, max: 2250, samples: 8,  radius: 5.0 },
+          '3BR':  { median: 2799, mean: 2788, p25: 2663, p75: 2913, min: 2500, max: 3100, samples: 17, radius: 1.5 },
+          '4BR+': { median: 2795, mean: 2784, p25: 2659, p75: 2909, min: 2500, max: 3100, samples: 25, radius: 0.75 }
+        }
+      },
+      {
+        name: 'Mountain House',
+        apartment: {
+          Studio: { median: 1323, mean: 1323, p25: 1297, p75: 1349, min: 1295, max: 1350, samples: 2,  radius: 10.0 },
+          '1BR':  { median: 1400, mean: 1498, p25: 1109, p75: 1887, min: 950,  max: 2241, samples: 4,  radius: 5.0 },
+          '2BR':  { median: 2857, mean: 2898, p25: 2706, p75: 3090, min: 2626, max: 3251, samples: 4,  radius: 5.0 },
+          '3BR':  { median: 3326, mean: 3267, p25: 3083, p75: 3451, min: 2961, max: 3565, samples: 5,  radius: 5.0 },
+          '4BR+': { median: 3363, mean: 3318, p25: 3137, p75: 3499, min: 2995, max: 3550, samples: 4,  radius: 5.0 }
+        },
+        house: {
+          Studio: { median: 1500, mean: 1499, p25: 1497, p75: 1501, min: 1495, max: 1500, samples: 3,  radius: 10.0 },
+          '1BR':  { median: 1650, mean: 1656, p25: 1475, p75: 1838, min: 1100, max: 2250, samples: 20, radius: 2.0 },
+          '2BR':  { median: 2600, mean: 2614, p25: 2477, p75: 2751, min: 2395, max: 2850, samples: 7,  radius: 5.0 },
+          '3BR':  { median: 2995, mean: 2995, p25: 2843, p75: 3147, min: 2595, max: 3600, samples: 39, radius: 1.5 },
+          '4BR+': { median: 3195, mean: 3201, p25: 3066, p75: 3336, min: 2895, max: 3699, samples: 31, radius: 0.75 }
         }
       }
     ]
