@@ -339,6 +339,92 @@ body {
   .lmh-metric-divider { display: none; }
 }
 
+/* ─── RE KPI BAR (Tab 03 Rate & Economic) ───────────────────────────────── */
+.re-kpi-bar {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--rule);
+  margin-bottom: 20px;
+  background: var(--rule);
+  gap: 1px;
+}
+
+.re-kpi-group {
+  background: var(--paper);
+  flex: 1;
+  padding: 0;
+}
+
+.re-kpi-group-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  padding: 7px 14px 6px 14px;
+  border-bottom: 1px solid var(--rule-light);
+  background: var(--paper-alt);
+}
+
+.re-kpi-cells {
+  display: flex;
+  gap: 0;
+  padding: 0 8px;
+}
+
+.re-kpi-cell {
+  flex: 1;
+  padding: 10px 8px 10px 6px;
+  border-right: 1px solid var(--rule-light);
+}
+.re-kpi-cell:last-child { border-right: none; }
+
+.re-kpi-separator {
+  width: 1px;
+  background: var(--rule);
+  flex-shrink: 0;
+}
+
+.re-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.57rem;
+  font-weight: 500;
+  color: var(--ink-light);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.re-kpi-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: 5px;
+  letter-spacing: -0.02em;
+}
+
+.re-kpi-delta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
+.re-kpi-delta.up   { color: var(--green); background: var(--green-bg); }
+.re-kpi-delta.down { color: var(--red);   background: var(--red-bg); }
+.re-kpi-delta.flat { color: var(--amber); background: var(--amber-bg); }
+
+@media (max-width: 1100px) {
+  .re-kpi-bar { flex-wrap: wrap; }
+  .re-kpi-group { min-width: 200px; }
+}
+
 /* ─── CHART GRID ────────────────────────────────────────────────────────────── */
 .chart-grid {
   display: grid;

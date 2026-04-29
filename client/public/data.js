@@ -77,6 +77,8 @@ window.MIT_DATA = {
   economic: {
     // 30-Year Fixed Mortgage Rate (%) — from TrendVision rate annotations
     thirtyYr:      [6.80, 6.70, 6.60, 6.70, 6.80, 6.80, 6.60, 6.30, 6.50, 6.30, 6.20, 6.10, 6.10, 6.10, 6.40],
+    // 20-Year Fixed Mortgage Rate (%)
+    twentyYr:      [6.45, 6.35, 6.25, 6.35, 6.45, 6.45, 6.25, 5.95, 6.15, 5.95, 5.85, 5.75, 5.75, 5.75, 6.05],
     // 15-Year Fixed Mortgage Rate (%)
     fifteenYr:     [6.10, 6.00, 5.90, 6.00, 6.10, 6.10, 5.90, 5.65, 5.80, 5.65, 5.55, 5.45, 5.45, 5.45, 5.70],
     // 10-Year Treasury Yield (%)

@@ -438,22 +438,100 @@
 
     let html = sectionHeader('03', 'Rate &amp; Economic Environment', 'Mortgage Rates · Fed Policy · Jobs · CPI · Jan 2025 – Mar 2026');
 
-    html += `<div class="kpi-strip">
-      ${kpiCard('30-Yr Fixed', last(e.thirtyYr), '%', e.thirtyYr, 'stan', 'U.S. National')}
-      ${kpiCard('15-Yr Fixed', last(e.fifteenYr), '%', e.fifteenYr, 'sj', 'U.S. National')}
-      ${kpiCard('10-Yr Treasury', last(e.tenYrTreas), '%', e.tenYrTreas, 'neutral', 'U.S. National')}
-      ${kpiCard('Fed Funds Rate', last(e.fedFunds), '%', e.fedFunds, 'neutral', 'U.S. National')}
-      ${kpiCard('CPI YoY', last(e.cpi), '%', e.cpi, 'neutral', 'U.S. National')}
-      ${kpiCard('U.S. Unemployment', last(e.unemployment), '%', e.unemployment, 'neutral', 'U.S. National')}
-      ${kpiCard('CA Unemployment', last(e.caUnemployment), '%', e.caUnemployment, 'sj', 'California')}
+    // Helper: compute bp or pp delta for rate metrics
+    function rateDelta(arr) {
+      const l = last(arr), p = prev(arr);
+      const diff = (l - p).toFixed(2);
+      const bps = Math.round(Math.abs(l - p) * 100);
+      const dir = l > p ? 'up' : l < p ? 'down' : 'flat';
+      const sym = l > p ? '▲' : l < p ? '▼' : '—';
+      return { dir, label: `${sym} ${bps}bps MoM` };
+    }
+    function numDelta(arr, unit) {
+      const l = last(arr), p = prev(arr);
+      const diff = l - p;
+      const dir = diff > 0 ? 'up' : diff < 0 ? 'down' : 'flat';
+      const sym = diff > 0 ? '▲' : diff < 0 ? '▼' : '—';
+      return { dir, label: `${sym} ${Math.abs(diff)}${unit} MoM` };
+    }
+
+    const r30 = rateDelta(e.thirtyYr);
+    const r20 = rateDelta(e.twentyYr);
+    const rFed = rateDelta(e.fedFunds);
+    const rCpi = numDelta(e.cpi, 'pp');
+    const rTreas = rateDelta(e.tenYrTreas);
+    const rJobs = numDelta(e.jobs, 'K');
+    const rUnemp = rateDelta(e.unemployment);
+    const rCAUnemp = rateDelta(e.caUnemployment);
+
+    html += `<div class="re-kpi-bar">
+      <div class="re-kpi-group">
+        <div class="re-kpi-group-label">Mortgage Rates</div>
+        <div class="re-kpi-cells">
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">30-Yr Fixed</div>
+            <div class="re-kpi-value" style="color:var(--stan)">${last(e.thirtyYr)}%</div>
+            <div class="re-kpi-delta ${r30.dir}">${r30.label}</div>
+          </div>
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">20-Yr Fixed</div>
+            <div class="re-kpi-value">${last(e.twentyYr)}%</div>
+            <div class="re-kpi-delta ${r20.dir}">${r20.label}</div>
+          </div>
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">10-Yr Treasury</div>
+            <div class="re-kpi-value">${last(e.tenYrTreas)}%</div>
+            <div class="re-kpi-delta ${rTreas.dir}">${rTreas.label}</div>
+          </div>
+        </div>
+      </div>
+      <div class="re-kpi-separator"></div>
+      <div class="re-kpi-group">
+        <div class="re-kpi-group-label">Fed Policy &amp; Inflation</div>
+        <div class="re-kpi-cells">
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">Fed Funds Rate</div>
+            <div class="re-kpi-value">${last(e.fedFunds)}%</div>
+            <div class="re-kpi-delta ${rFed.dir}">${rFed.label}</div>
+          </div>
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">CPI Inflation YoY</div>
+            <div class="re-kpi-value">${last(e.cpi)}%</div>
+            <div class="re-kpi-delta ${rCpi.dir}">${rCpi.label}</div>
+          </div>
+        </div>
+      </div>
+      <div class="re-kpi-separator"></div>
+      <div class="re-kpi-group">
+        <div class="re-kpi-group-label">Employment</div>
+        <div class="re-kpi-cells">
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">US Jobs Added</div>
+            <div class="re-kpi-value">${last(e.jobs)}K</div>
+            <div class="re-kpi-delta ${rJobs.dir}">${rJobs.label}</div>
+          </div>
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">US Unemployment</div>
+            <div class="re-kpi-value">${last(e.unemployment)}%</div>
+            <div class="re-kpi-delta ${rUnemp.dir}">${rUnemp.label}</div>
+          </div>
+          <div class="re-kpi-cell">
+            <div class="re-kpi-label">CA Unemployment</div>
+            <div class="re-kpi-value" style="color:var(--sj)">${last(e.caUnemployment)}%</div>
+            <div class="re-kpi-delta ${rCAUnemp.dir}">${rCAUnemp.label}</div>
+          </div>
+        </div>
+      </div>
     </div>`;
 
     html += `<div class="chart-grid-2">
       <div class="chart-panel">
-        <div class="chart-panel-title">Mortgage Rates — 30-Yr vs 15-Yr Fixed</div>
+        <div class="chart-panel-title">Mortgage Rates — 30-Yr · 20-Yr · 15-Yr · 10-Yr Treasury</div>
         <div class="chart-legend">
           <span class="legend-item"><span class="legend-dot" style="background:${STAN_COLOR}"></span>30-Year Fixed</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#7C3AED"></span>20-Year Fixed</span>
           <span class="legend-item"><span class="legend-dot" style="background:${SJ_COLOR}"></span>15-Year Fixed</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#6B7280"></span>10-Yr Treasury</span>
         </div>
         <div class="chart-wrap" id="ch-rates"></div>
       </div>
@@ -489,7 +567,7 @@
         <thead>
           <tr>
             <th>Month</th>
-            <th>30-Yr %</th><th>15-Yr %</th><th>10-Yr Treas %</th>
+            <th>30-Yr %</th><th>20-Yr %</th><th>15-Yr %</th><th>10-Yr Treas %</th>
             <th>Fed Funds %</th><th>CPI YoY %</th>
             <th>U.S. Jobs (K)</th><th>U.S. Unemp %</th>
             <th>CA Jobs (K)</th><th>CA Unemp %</th>
@@ -502,6 +580,7 @@
       html += `<tr${isCurr ? ' style="font-weight:700;background:#F5F0E8"' : ''}>
         <td>${mo}</td>
         <td style="color:${STAN_COLOR};font-family:var(--font-mono)">${e.thirtyYr[i]}%</td>
+        <td style="color:#7C3AED;font-family:var(--font-mono)">${e.twentyYr[i]}%</td>
         <td style="color:${SJ_COLOR};font-family:var(--font-mono)">${e.fifteenYr[i]}%</td>
         <td style="font-family:var(--font-mono)">${e.tenYrTreas[i]}%</td>
         <td style="font-family:var(--font-mono)">${e.fedFunds[i]}%</td>
@@ -519,7 +598,9 @@
     C.lineChart(document.getElementById('ch-rates'), {
       series: [
         { label: '30-Year Fixed', data: e.thirtyYr, color: STAN_COLOR },
-        { label: '15-Year Fixed', data: e.fifteenYr, color: SJ_COLOR }
+        { label: '20-Year Fixed', data: e.twentyYr, color: '#7C3AED' },
+        { label: '15-Year Fixed', data: e.fifteenYr, color: SJ_COLOR },
+        { label: '10-Yr Treasury', data: e.tenYrTreas, color: '#6B7280', dash: '4,2' }
       ], fmt: '%', height: 165
     });
 
