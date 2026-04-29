@@ -41,6 +41,8 @@ interface CountyRow {
   dom: number;
   closedSales: number;
   pendingSales: number;
+  newListings: number;
+  listSaleRatio: number;
 }
 
 function parseNum(v: string): number {
@@ -69,6 +71,7 @@ async function fetchRedfinData(): Promise<Record<string, CountyRow[]>> {
   let header: string[] | null = null;
   let iRegion = -1, iPropType = -1, iPeriod = -1, iPrice = -1;
   let iInv = -1, iMoS = -1, iDom = -1, iSold = -1, iPending = -1;
+  let iNewList = -1, iListSale = -1;
 
   await new Promise<void>((resolve, reject) => {
     rl.on("line", (line) => {
@@ -85,6 +88,8 @@ async function fetchRedfinData(): Promise<Record<string, CountyRow[]>> {
         iDom      = header.indexOf("MEDIAN_DOM");
         iSold     = header.indexOf("HOMES_SOLD");
         iPending  = header.indexOf("PENDING_SALES");
+        iNewList  = header.indexOf("NEW_LISTINGS");
+        iListSale = header.indexOf("AVG_SALE_TO_LIST");
         return;
       }
 
@@ -106,6 +111,8 @@ async function fetchRedfinData(): Promise<Record<string, CountyRow[]>> {
         dom:          Math.round(parseNum(cols[iDom])),
         closedSales:  Math.round(parseNum(cols[iSold])),
         pendingSales: Math.round(parseNum(cols[iPending])),
+        newListings:  Math.round(parseNum(cols[iNewList])),
+        listSaleRatio: parseNum(cols[iListSale]),
       });
     });
     rl.on("close", resolve);
@@ -141,20 +148,24 @@ export const marketRouter = router({
       return {
         months,
         stanislaus: {
-          medianPrice:  extractSeries(stanRows, "medianPrice"),
-          activeInv:    extractSeries(stanRows, "activeInv"),
-          monthsSupply: extractSeries(stanRows, "monthsSupply"),
-          dom:          extractSeries(stanRows, "dom"),
-          closedSales:  extractSeries(stanRows, "closedSales"),
-          pendingSales: extractSeries(stanRows, "pendingSales"),
+          medianPrice:   extractSeries(stanRows, "medianPrice"),
+          activeInv:     extractSeries(stanRows, "activeInv"),
+          monthsSupply:  extractSeries(stanRows, "monthsSupply"),
+          dom:           extractSeries(stanRows, "dom"),
+          closedSales:   extractSeries(stanRows, "closedSales"),
+          pendingSales:  extractSeries(stanRows, "pendingSales"),
+          newListings:   extractSeries(stanRows, "newListings"),
+          listSale:      extractSeries(stanRows, "listSaleRatio"),
         },
         sanJoaquin: {
-          medianPrice:  extractSeries(sjRows, "medianPrice"),
-          activeInv:    extractSeries(sjRows, "activeInv"),
-          monthsSupply: extractSeries(sjRows, "monthsSupply"),
-          dom:          extractSeries(sjRows, "dom"),
-          closedSales:  extractSeries(sjRows, "closedSales"),
-          pendingSales: extractSeries(sjRows, "pendingSales"),
+          medianPrice:   extractSeries(sjRows, "medianPrice"),
+          activeInv:     extractSeries(sjRows, "activeInv"),
+          monthsSupply:  extractSeries(sjRows, "monthsSupply"),
+          dom:           extractSeries(sjRows, "dom"),
+          closedSales:   extractSeries(sjRows, "closedSales"),
+          pendingSales:  extractSeries(sjRows, "pendingSales"),
+          newListings:   extractSeries(sjRows, "newListings"),
+          listSale:      extractSeries(sjRows, "listSaleRatio"),
         },
         lastUpdated: new Date().toISOString(),
         source: "Redfin Data Center — county_market_tracker (All Residential)",
@@ -163,8 +174,8 @@ export const marketRouter = router({
       console.error("[market] Redfin fetch failed:", err);
       return {
         months: [] as string[],
-        stanislaus: { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[] },
-        sanJoaquin: { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[] },
+        stanislaus: { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[], newListings:[] as number[], listSale:[] as number[] },
+        sanJoaquin:  { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[], newListings:[] as number[], listSale:[] as number[] },
         lastUpdated: null as string | null,
         source: null as string | null,
       };

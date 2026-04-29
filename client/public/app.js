@@ -126,6 +126,20 @@
     const pendingSym = pendingDiff > 0 ? '▲' : pendingDiff < 0 ? '▼' : '—';
     const pendingDiffFmt = `${pendingSym} ${Math.abs(pendingDiff)} units`;
 
+    const newList = last(data.newListings);
+    const newListPrev = prev(data.newListings);
+    const newListDiff = newList - newListPrev;
+    const newListDir = newListDiff > 0 ? 'up' : newListDiff < 0 ? 'down' : 'flat';
+    const newListSym = newListDiff > 0 ? '▲' : newListDiff < 0 ? '▼' : '—';
+    const newListDiffFmt = `${newListSym} ${Math.abs(newListDiff)} units`;
+
+    const lsr = last(data.listSale);
+    const lsrPrev = prev(data.listSale);
+    const lsrDiff = parseFloat((lsr - lsrPrev).toFixed(1));
+    const lsrDir = lsrDiff > 0 ? 'up' : lsrDiff < 0 ? 'down' : 'flat';
+    const lsrSym = lsrDiff > 0 ? '▲' : lsrDiff < 0 ? '▼' : '—';
+    const lsrDiffFmt = `${lsrSym} ${Math.abs(lsrDiff)}%`;
+
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
@@ -166,6 +180,18 @@
           <div class="lmh-metric-label">Pending Sales</div>
           <div class="lmh-metric-value">${pending.toLocaleString()}</div>
           <div class="lmh-metric-delta ${pendingDir}">${pendingDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">New Listings</div>
+          <div class="lmh-metric-value">${newList.toLocaleString()}</div>
+          <div class="lmh-metric-delta ${newListDir}">${newListDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">List-to-Sale</div>
+          <div class="lmh-metric-value">${lsr}%</div>
+          <div class="lmh-metric-delta ${lsrDir}">${lsrDiffFmt} MoM</div>
         </div>
       </div>
     </div>`;
@@ -431,9 +457,24 @@
     }
 
     if (liveData) {
-      // Merge live Redfin data with static data (keep listSale from static since Redfin doesn\'t have it)
-      const s = { ...D.market.stanislaus, ...liveData.stanislaus, listSale: D.market.stanislaus.listSale };
-      const j = { ...D.market.sanJoaquin, ...liveData.sanJoaquin, listSale: D.market.sanJoaquin.listSale };
+      // Merge live Redfin data with static data
+      // Use live newListings and listSale if available, else fall back to static
+      const s = {
+        ...D.market.stanislaus,
+        ...liveData.stanislaus,
+        newListings: (liveData.stanislaus.newListings && liveData.stanislaus.newListings.length > 0)
+          ? liveData.stanislaus.newListings : D.market.stanislaus.newListings,
+        listSale: (liveData.stanislaus.listSale && liveData.stanislaus.listSale.length > 0)
+          ? liveData.stanislaus.listSale : D.market.stanislaus.listSale,
+      };
+      const j = {
+        ...D.market.sanJoaquin,
+        ...liveData.sanJoaquin,
+        newListings: (liveData.sanJoaquin.newListings && liveData.sanJoaquin.newListings.length > 0)
+          ? liveData.sanJoaquin.newListings : D.market.sanJoaquin.newListings,
+        listSale: (liveData.sanJoaquin.listSale && liveData.sanJoaquin.listSale.length > 0)
+          ? liveData.sanJoaquin.listSale : D.market.sanJoaquin.listSale,
+      };
       const m = liveData.months;
       renderTab0WithData(s, j, m, true, liveData.lastUpdated, zhviData);
     } else {
