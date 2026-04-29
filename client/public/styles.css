@@ -2172,3 +2172,30 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ── Tab 01 KPI bar — two-row layout row labels ─────────────────────── */
+.lmh-row-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  padding: 5px 18px 2px 18px;
+  border-top: 1px solid var(--rule-light);
+  background: var(--paper-alt);
+}
+.lmh-county-panel .lmh-row-label:first-of-type {
+  border-top: none;
+}
+
+/* 6 metrics per row: 6 metric cols + 5 divider cols */
+.lmh-metrics {
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr auto 1fr auto 1fr !important;
+}
+
+@media (max-width: 1100px) {
+  .lmh-metrics {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .lmh-metric-divider { display: none; }
+}

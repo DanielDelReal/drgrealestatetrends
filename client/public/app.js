@@ -155,71 +155,57 @@
     const salSym = salDiff > 0 ? '▲' : salDiff < 0 ? '▼' : '—';
     const salDiffFmt = `${salSym} ${Math.abs(salDiff)}pp MoM`;
 
+    const mlp = last(data.medianListPrice || []);
+    const mlpPrev = prev(data.medianListPrice || []);
+    const mlpDiff = mlp - mlpPrev;
+    const mlpDir = mlpDiff > 0 ? 'up' : mlpDiff < 0 ? 'down' : 'flat';
+    const mlpSym = mlpDiff > 0 ? '▲' : mlpDiff < 0 ? '▼' : '—';
+    const mlpDiffFmt = `${mlpSym} $${Math.abs(mlpDiff).toLocaleString()}K`;
+    // Sale-to-List spread in $K
+    const spread = mp - mlp;
+    const spreadLabel = spread >= 0 ? `+$${spread}K above list` : `-$${Math.abs(spread)}K below list`;
+
+    function metric(label, value, deltaStr, dir) {
+      return `<div class="lmh-metric">
+        <div class="lmh-metric-label">${label}</div>
+        <div class="lmh-metric-value">${value}</div>
+        <div class="lmh-metric-delta ${dir}">${deltaStr}</div>
+      </div>`;
+    }
+    function divider() { return '<div class="lmh-metric-divider"></div>'; }
+
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
         <div class="lmh-condition-badge ${condClass}">${condLabel}</div>
       </div>
+      <div class="lmh-row-label">Pricing &amp; Supply</div>
       <div class="lmh-metrics">
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Median Price</div>
-          <div class="lmh-metric-value">$${mp.toLocaleString()}K</div>
-          <div class="lmh-metric-delta ${mpDir}">${mpDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Active Inventory</div>
-          <div class="lmh-metric-value">${inv.toLocaleString()}</div>
-          <div class="lmh-metric-delta ${invDir}">${invDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Months of Supply</div>
-          <div class="lmh-metric-value">${mos} mo</div>
-          <div class="lmh-metric-delta ${mosDir}">${mosDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Days on Market</div>
-          <div class="lmh-metric-value">${dom} d</div>
-          <div class="lmh-metric-delta ${domDir}">${domDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Closed Sales</div>
-          <div class="lmh-metric-value">${closed.toLocaleString()}</div>
-          <div class="lmh-metric-delta ${closedDir}">${closedDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Pending Sales</div>
-          <div class="lmh-metric-value">${pending.toLocaleString()}</div>
-          <div class="lmh-metric-delta ${pendingDir}">${pendingDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">New Listings</div>
-          <div class="lmh-metric-value">${newList.toLocaleString()}</div>
-          <div class="lmh-metric-delta ${newListDir}">${newListDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">List-to-Sale</div>
-          <div class="lmh-metric-value">${lsr}%</div>
-          <div class="lmh-metric-delta ${lsrDir}">${lsrDiffFmt} MoM</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Price Drops</div>
-          <div class="lmh-metric-value">${pdrop}%</div>
-          <div class="lmh-metric-delta ${pdropDir}">${pdropDiffFmt}</div>
-        </div>
-        <div class="lmh-metric-divider"></div>
-        <div class="lmh-metric">
-          <div class="lmh-metric-label">Sold Above List</div>
-          <div class="lmh-metric-value">${sal}%</div>
-          <div class="lmh-metric-delta ${salDir}">${salDiffFmt}</div>
-        </div>
+        ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir)}
+        ${divider()}
+        ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir)}
+        ${divider()}
+        ${metric('Sale vs List', spreadLabel, '', 'flat')}
+        ${divider()}
+        ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir)}
+        ${divider()}
+        ${metric('Months of Supply', mos + ' mo', mosDiffFmt + ' MoM', mosDir)}
+        ${divider()}
+        ${metric('Days on Market', dom + ' d', domDiffFmt + ' MoM', domDir)}
+      </div>
+      <div class="lmh-row-label">Transaction Activity &amp; Sentiment</div>
+      <div class="lmh-metrics">
+        ${metric('Closed Sales', closed.toLocaleString(), closedDiffFmt + ' MoM', closedDir)}
+        ${divider()}
+        ${metric('Pending Sales', pending.toLocaleString(), pendingDiffFmt + ' MoM', pendingDir)}
+        ${divider()}
+        ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir)}
+        ${divider()}
+        ${metric('List-to-Sale', lsr + '%', lsrDiffFmt + ' MoM', lsrDir)}
+        ${divider()}
+        ${metric('Price Drops', pdrop + '%', pdropDiffFmt, pdropDir)}
+        ${divider()}
+        ${metric('Sold Above List', sal + '%', salDiffFmt, salDir)}
       </div>
     </div>`;
   }
@@ -493,16 +479,18 @@
         ...liveData.stanislaus,
         newListings:   liveOrStatic(liveData.stanislaus.newListings,   D.market.stanislaus.newListings),
         listSale:      liveOrStatic(liveData.stanislaus.listSale,      D.market.stanislaus.listSale),
-        priceDrop:     liveOrStatic(liveData.stanislaus.priceDrop,     D.market.stanislaus.priceDrop),
-        soldAboveList: liveOrStatic(liveData.stanislaus.soldAboveList, D.market.stanislaus.soldAboveList),
+        priceDrop:       liveOrStatic(liveData.stanislaus.priceDrop,       D.market.stanislaus.priceDrop),
+        soldAboveList:   liveOrStatic(liveData.stanislaus.soldAboveList,   D.market.stanislaus.soldAboveList),
+        medianListPrice: liveOrStatic(liveData.stanislaus.medianListPrice, D.market.stanislaus.medianListPrice || []),
       };
       const j = {
         ...D.market.sanJoaquin,
         ...liveData.sanJoaquin,
-        newListings:   liveOrStatic(liveData.sanJoaquin.newListings,   D.market.sanJoaquin.newListings),
-        listSale:      liveOrStatic(liveData.sanJoaquin.listSale,      D.market.sanJoaquin.listSale),
-        priceDrop:     liveOrStatic(liveData.sanJoaquin.priceDrop,     D.market.sanJoaquin.priceDrop),
-        soldAboveList: liveOrStatic(liveData.sanJoaquin.soldAboveList, D.market.sanJoaquin.soldAboveList),
+        newListings:     liveOrStatic(liveData.sanJoaquin.newListings,     D.market.sanJoaquin.newListings),
+        listSale:        liveOrStatic(liveData.sanJoaquin.listSale,        D.market.sanJoaquin.listSale),
+        priceDrop:       liveOrStatic(liveData.sanJoaquin.priceDrop,       D.market.sanJoaquin.priceDrop),
+        soldAboveList:   liveOrStatic(liveData.sanJoaquin.soldAboveList,   D.market.sanJoaquin.soldAboveList),
+        medianListPrice: liveOrStatic(liveData.sanJoaquin.medianListPrice, D.market.sanJoaquin.medianListPrice || []),
       };
       const m = liveData.months;
       renderTab0WithData(s, j, m, true, liveData.lastUpdated, zhviData);
