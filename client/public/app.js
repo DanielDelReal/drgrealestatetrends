@@ -2910,10 +2910,50 @@
     snapshotBtn.addEventListener('click', exportMarketSnapshot);
   }
 
-  // Wire Tab 03 snapshot button
+   // Wire Tab 03 snapshot button
   const snapshot03Btn = document.getElementById('snapshot03Btn');
   if (snapshot03Btn) {
     snapshot03Btn.addEventListener('click', exportTab03Snapshot);
   }
 
+  // ── Touch support for .lmh-tip tooltips ─────────────────────────────────
+  // On touch devices, CSS :hover never fires reliably. This block uses event
+  // delegation on the document to:
+  //   1. Toggle .lmh-tip--active on the tapped span (shows tooltip via CSS).
+  //   2. Dismiss any open tooltip when the user taps anywhere else.
+  //   3. Dismiss when the user scrolls (common on mobile).
+  // The handler is attached once and works for dynamically rendered spans
+  // because it uses event delegation rather than per-element listeners.
+  (function initTouchTooltips() {
+    let activeTip = null;
+
+    function clearActive() {
+      if (activeTip) {
+        activeTip.classList.remove('lmh-tip--active');
+        activeTip = null;
+      }
+    }
+
+    document.addEventListener('touchstart', function (e) {
+      const tip = e.target.closest('.lmh-tip');
+      if (tip) {
+        // Tapped on a tooltip span
+        e.preventDefault(); // prevent ghost click + scroll-jank
+        if (activeTip === tip) {
+          // Second tap on same span — dismiss
+          clearActive();
+        } else {
+          clearActive();
+          tip.classList.add('lmh-tip--active');
+          activeTip = tip;
+        }
+      } else {
+        // Tapped outside — dismiss
+        clearActive();
+      }
+    }, { passive: false });
+
+    // Also dismiss on scroll so the tooltip doesn't float away from its anchor
+    document.addEventListener('scroll', clearActive, { passive: true, capture: true });
+  })();
 })();

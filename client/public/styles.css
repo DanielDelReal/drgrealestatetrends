@@ -2411,7 +2411,9 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   z-index: 9999;
 }
 .lmh-tip:hover::after,
-.lmh-tip:hover::before {
+.lmh-tip:hover::before,
+.lmh-tip--active::after,
+.lmh-tip--active::before {
   opacity: 1;
   visibility: visible;
 }
@@ -2419,6 +2421,29 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
 .lmh-tip:first-child::after {
   left: 0;
   transform: none;
+}
+/* Touch-friendly: larger tap target and a subtle active ring on tap */
+@media (pointer: coarse) {
+  .lmh-tip {
+    /* Expand clickable area without affecting layout */
+    padding: 2px 1px;
+    margin: -2px -1px;
+    /* Slightly bolder underline so it reads as interactive on small screens */
+    text-decoration-thickness: 1.5px;
+  }
+  .lmh-tip--active {
+    /* Brief highlight ring so the user knows the tap registered */
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  /* On touch devices the tooltip bubble should be slightly larger and
+     always appear above the text (never clipped by the bottom of the panel) */
+  .lmh-tip::after {
+    font-size: 0.72rem;
+    padding: 9px 13px;
+    max-width: 280px;
+  }
 }
 
 /* ── Tab 01 KPI bar — Market Summary narrative ────────────────── */
