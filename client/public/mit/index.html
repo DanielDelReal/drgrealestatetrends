@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Intelligence Tracker — The Del Real Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <div class="brand-logo">DRG</div>
+        <div class="brand-text">
+          <h1 class="brand-title">Market Intelligence Tracker</h1>
+          <p class="brand-sub">THE DEL REAL GROUP &nbsp;·&nbsp; PMZ REAL ESTATE &nbsp;·&nbsp; STANISLAUS &amp; SAN JOAQUIN COUNTIES</p>
+        </div>
+      </div>
+      <div class="brand-date" id="report-date">Published April 2026</div>
+    </div>
+    <nav class="tab-rail" role="tablist">
+      <button class="tab-btn active" data-tab="0" role="tab">01 Local Market Health</button>
+      <button class="tab-btn" data-tab="1" role="tab">02 Distressed Pipeline</button>
+      <button class="tab-btn" data-tab="2" role="tab">03 Rate &amp; Economic Env</button>
+      <button class="tab-btn" data-tab="3" role="tab">04 Local Growth Intel</button>
+      <button class="tab-btn" data-tab="4" role="tab">05 Macro &amp; Geo News</button>
+      <button class="tab-btn" data-tab="5" role="tab">06 Economic Ref Guide</button>
+    </nav>
+  </header>
+
+  <main id="app" role="main"></main>
+
+  <footer class="site-footer">
+    <span>The Del Real Group · PMZ Real Estate · Data sourced from TrendVision™ &amp; public records · Published April 2026</span>
+  </footer>
+
+  <div id="tooltip" class="chart-tooltip" style="display:none;"></div>
+
+  <script src="../data.js"></script>
+  <script src="../charts.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>
