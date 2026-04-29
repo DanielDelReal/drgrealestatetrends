@@ -441,8 +441,12 @@
     const updatedStr = lastUpdated
       ? new Date(lastUpdated).toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })
       : '';
-    let html = sectionHeader('03', 'Rate &amp; Economic Environment',
-      `Mortgage Rates · Fed Policy · Jobs · CPI ${liveTag}${updatedStr ? ` <span class="re-updated">Updated ${updatedStr}</span>` : ''}`);
+    let html = `<div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">Rate &amp; Economic Environment</span>
+      <span class="section-meta">Mortgage Rates &middot; Fed Policy &middot; Jobs &middot; CPI ${liveTag}${updatedStr ? ` <span class="re-updated">Updated ${updatedStr}</span>` : ''}</span>
+      <button class="re-refresh-btn" id="re-refresh-btn" title="Refresh live data from FRED &amp; BLS">&#8635; Refresh</button>
+    </div>`;
 
     // Helper: compute bp or pp delta for rate metrics
     function rateDelta(arr) {
@@ -600,6 +604,16 @@
 
     html += `</tbody></table></div>`;
     app.innerHTML = html;
+
+    // Wire the Refresh button
+    const refreshBtn = document.getElementById('re-refresh-btn');
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = '⟳ Refreshing…';
+        renderTab2();
+      });
+    }
 
     C.lineChart(document.getElementById('ch-rates'), {
       series: [

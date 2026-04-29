@@ -477,6 +477,40 @@ body {
   color: var(--ink-light);
   letter-spacing: 0.05em;
 }
+.re-refresh-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  color: var(--ink-light);
+  background: transparent;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.re-refresh-btn:hover {
+  background: var(--stan);
+  color: #fff;
+  border-color: var(--stan);
+}
+.re-refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* Make section-header flex so the refresh button can push to the right */
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
 /* ─── CHART GRID ────────────────────────────────────────────────────────────── */
 .chart-grid {

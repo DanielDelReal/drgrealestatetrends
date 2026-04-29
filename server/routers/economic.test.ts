@@ -90,13 +90,28 @@ const BLS_CA_UNEMP = makeBLSResponse("LASST060000000000003", [
 
 // ─── Mock fetch ───────────────────────────────────────────────────────────────
 
+// Convert FRED CSV data to FRED JSON API format (observations array)
+function csvToFredJson(csv: string): string {
+  const rows = csv.trim().split("\n").slice(1);
+  const observations = rows.map(row => {
+    const [date, value] = row.split(",");
+    return { date: date.trim(), value: value.trim(), realtime_start: date.trim(), realtime_end: date.trim() };
+  });
+  return JSON.stringify({ observations });
+}
+
 function mockFetchForUrl(url: string): Response {
   const u = url.toString();
   let body = "";
-  if (u.includes("MORTGAGE30US")) body = FRED_30YR_CSV;
-  else if (u.includes("MORTGAGE15US")) body = FRED_15YR_CSV;
-  else if (u.includes("DGS10")) body = FRED_10YR_CSV;
-  else if (u.includes("FEDFUNDS")) body = FRED_FEDFUNDS_CSV;
+  // FRED JSON API calls (contain 'stlouisfed.org')
+  if (u.includes("stlouisfed.org")) {
+    if (u.includes("MORTGAGE30US")) body = csvToFredJson(FRED_30YR_CSV);
+    else if (u.includes("MORTGAGE15US")) body = csvToFredJson(FRED_15YR_CSV);
+    else if (u.includes("DGS10")) body = csvToFredJson(FRED_10YR_CSV);
+    else if (u.includes("FEDFUNDS")) body = csvToFredJson(FRED_FEDFUNDS_CSV);
+    else body = JSON.stringify({ observations: [] });
+  }
+  // BLS API calls
   else if (u.includes("LNS14000000")) body = BLS_UNEMPLOYMENT;
   else if (u.includes("CES0000000001")) body = BLS_PAYROLLS;
   else if (u.includes("CUUR0000SA0")) body = BLS_CPI;
