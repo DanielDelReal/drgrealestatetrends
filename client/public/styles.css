@@ -2207,3 +2207,51 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   opacity: 0.75;
   overflow: visible;
 }
+
+/* ── Tab 01 KPI bar — mobile responsive ────────────────────────────── */
+@media (max-width: 768px) {
+  .lmh-kpi-bar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .lmh-metrics {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .lmh-metric-divider { display: none; }
+  .lmh-county-header-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .top-bar-actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .export-pdf-btn {
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .lmh-metrics {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  .lmh-metric-cell {
+    padding: 6px 8px;
+  }
+  .lmh-metric-val {
+    font-size: 16px;
+  }
+  .lmh-sparkline {
+    display: none; /* hide sparklines on very small screens to save space */
+  }
+  .tab-rail {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    white-space: nowrap;
+    font-size: 9px;
+    padding: 8px 10px;
+  }
+}

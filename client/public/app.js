@@ -2655,8 +2655,96 @@
     btn.disabled = false;
   }
 
+  async function exportTab03Snapshot() {
+    const btn = document.getElementById('snapshot03Btn');
+    if (!btn) return;
+    const origText = btn.innerHTML;
+    btn.innerHTML = '&#9203; Capturing...';
+    btn.disabled = true;
+
+    if (typeof html2canvas === 'undefined') {
+      alert('html2canvas library not loaded. Please refresh and try again.');
+      btn.innerHTML = origText; btn.disabled = false; return;
+    }
+
+    // Switch to Tab 03 and wait for live data to load
+    const savedTab = activeTab;
+    if (activeTab !== 2) {
+      setTab(2);
+      await new Promise(r => setTimeout(r, 4000));
+    } else {
+      await new Promise(r => setTimeout(r, 500));
+    }
+
+    const captureEl = document.getElementById('app');
+    let canvas;
+    try {
+      canvas = await html2canvas(captureEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#FDFDFD',
+        logging: false,
+        windowWidth: 1280,
+      });
+    } catch (err) {
+      alert('Snapshot capture failed: ' + err.message);
+      btn.innerHTML = origText; btn.disabled = false;
+      setTab(savedTab);
+      return;
+    }
+
+    setTab(savedTab);
+
+    const dateStr = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const imgData = canvas.toDataURL('image/png');
+
+    const printWindow = window.open('', '_blank', 'width=1280,height=900');
+    if (!printWindow) {
+      alert('Pop-up blocked. Please allow pop-ups for this site and try again.');
+      btn.innerHTML = origText; btn.disabled = false; return;
+    }
+
+    printWindow.document.write(`<!DOCTYPE html><html><head><title>Rate & Economic Snapshot — ${dateStr}</title>
+    <style>
+      @page { size: letter landscape; margin: 0.5in; }
+      body { margin: 0; font-family: 'Inter Tight', sans-serif; background: #fff; }
+      .cover-header { display: flex; justify-content: space-between; align-items: flex-end;
+        border-bottom: 3px solid #5A3A7C; padding-bottom: 8px; margin-bottom: 16px; }
+      .cover-title { font-size: 18px; font-weight: 800; color: #18181B; letter-spacing: -0.01em; }
+      .cover-sub { font-size: 10px; color: #71717A; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+      .cover-date { font-size: 10px; color: #71717A; font-family: monospace; }
+      .snapshot-img { width: 100%; height: auto; display: block; }
+      .cover-footer { margin-top: 12px; font-size: 8px; color: #A1A1AA; font-family: monospace;
+        display: flex; justify-content: space-between; border-top: 1px solid #E4E4E7; padding-top: 6px; }
+    </style></head><body>
+    <div class="cover-header">
+      <div><div class="cover-title">Market Intelligence Tracker — Rate &amp; Economic Environment</div>
+      <div class="cover-sub">Stanislaus &amp; San Joaquin Counties · Macro Economic Indicators</div></div>
+      <div class="cover-date">${dateStr}</div>
+    </div>
+    <img class="snapshot-img" src="${imgData}" />
+    <div class="cover-footer">
+      <span>The Del Real Group · PMZ Real Estate</span>
+      <span>FRED · BLS · TrendVision™</span>
+      <span>drgrealestatetrends.com</span>
+    </div>
+    <script>window.onload = function(){ window.print(); }<\/script>
+    </body></html>`);
+    printWindow.document.close();
+
+    btn.innerHTML = origText;
+    btn.disabled = false;
+  }
+
   // ─── INIT ────────────────────────────────────────────────────────────────────
   setTab(activeTab);
+
+  // Auto-update footer date
+  const reportDateEl = document.getElementById('report-date');
+  if (reportDateEl) {
+    reportDateEl.textContent = 'Published ' + new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }
 
   // Wire PDF export button
   const exportPdfBtn = document.getElementById('exportPdfBtn');
@@ -2664,10 +2752,16 @@
     exportPdfBtn.addEventListener('click', exportAllTabsPDF);
   }
 
-  // Wire snapshot button
+  // Wire Tab 01 snapshot button
   const snapshotBtn = document.getElementById('snapshotBtn');
   if (snapshotBtn) {
     snapshotBtn.addEventListener('click', exportMarketSnapshot);
+  }
+
+  // Wire Tab 03 snapshot button
+  const snapshot03Btn = document.getElementById('snapshot03Btn');
+  if (snapshot03Btn) {
+    snapshot03Btn.addEventListener('click', exportTab03Snapshot);
   }
 
 })();
