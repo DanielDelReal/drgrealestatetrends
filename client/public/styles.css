@@ -934,3 +934,24 @@ body {
   margin-top: 8px;
   line-height: 1.6;
 }
+
+/* CoStar Section Styles */
+.cs-section { margin: 1.5rem 0; border: 1px solid #C8B99A; border-radius: 2px; overflow: hidden; }
+.cs-section-header { background: #2C3E50; color: #ECF0F1; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.55rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+.cs-pulled { font-size: 0.72rem; font-weight: 400; color: #BDC3C7; }
+.cs-kpi-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0; border-bottom: 1px solid #C8B99A; }
+.cs-kpi-card { padding: 0.6rem 0.75rem; border-right: 1px solid #E8DDD0; background: #FDFAF6; }
+.cs-kpi-card:last-child { border-right: none; }
+.cs-kpi-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #7A6652; margin-bottom: 0.2rem; }
+.cs-kpi-val { font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: 700; color: #1A1A1A; }
+.cs-kpi-sub { font-size: 0.65rem; color: #8A7A6A; margin-top: 0.1rem; font-family: 'JetBrains Mono', monospace; }
+.cs-br-header, .cs-table-header { background: #F0EAE0; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5A4A3A; padding: 0.35rem 1rem; border-top: 1px solid #C8B99A; border-bottom: 1px solid #C8B99A; }
+.cs-br-row { display: flex; gap: 0; border-bottom: 1px solid #E8DDD0; }
+.cs-br-cell { flex: 1; padding: 0.5rem 1rem; border-right: 1px solid #E8DDD0; background: #FDFAF6; display: flex; flex-direction: column; gap: 0.15rem; }
+.cs-br-cell:last-child { border-right: none; }
+.cs-br-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8A7A6A; }
+.cs-br-val { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: #1A1A1A; }
+.cs-table-wrap { overflow-x: auto; }
+.cs-table { width: 100%; font-size: 0.78rem; }
+.cs-table th { white-space: nowrap; font-size: 0.65rem; }
+.cs-note-cell { text-align: center; cursor: help; font-size: 1rem; }

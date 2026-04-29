@@ -720,24 +720,88 @@
       return `<div class="sg-grid">${cards}</div>`;
     }
 
+    function buildCoStarSection(countyKey) {
+      const cs = MIT_DATA.costar;
+      const cData = cs[countyKey];
+      const co = cData.county;
+      const cities = cData.cities;
+      const countyLabel = countyKey === 'stanislaus' ? 'Stanislaus County' : 'San Joaquin County';
+      const fmtM = v => v != null ? '$' + (v/1000000).toFixed(1) + 'M' : '—';
+      const fmtN = v => v != null ? Number(v).toLocaleString() : '—';
+      const fmtP = v => v != null ? v.toFixed(1) + '%' : '—';
+      const fmtR = v => v != null ? '$' + Number(v).toLocaleString() : '—';
+      const fmtSF = v => v != null ? '$' + v.toFixed(2) + '/SF' : '—';
+      const vacColor = v => v == null ? '' : v >= 15 ? 'color:#c0392b;font-weight:700' : v >= 8 ? 'color:#e67e22;font-weight:700' : v >= 4 ? 'color:#2980b9;font-weight:600' : 'color:#27ae60;font-weight:700';
+      const absColor = v => v == null ? '' : v > 0 ? 'color:#27ae60;font-weight:700' : v < 0 ? 'color:#c0392b;font-weight:700' : 'color:#7f8c8d';
+      const absArrow = v => v == null ? '—' : v > 0 ? '▲ +' + v : v < 0 ? '▼ ' + v : '→ 0';
+      const kpis = [
+        { label: 'Total Inventory', val: fmtN(co.inventory) + ' units' },
+        { label: 'Vacancy Rate', val: fmtP(co.vacancyRate), sub: 'Prior: ' + fmtP(co.vacancyPrior), style: vacColor(co.vacancyRate) },
+        { label: 'Vacant Units', val: fmtN(co.vacantUnits) },
+        { label: 'Mkt Rent / Unit', val: fmtR(co.mktRent), sub: 'Prior: ' + fmtR(co.mktRentPrior) },
+        { label: 'Asking Rent / SF', val: fmtSF(co.askingRentSF) },
+        { label: '12-Mo Absorption', val: absArrow(co.absorption12mo), style: absColor(co.absorption12mo) },
+        { label: 'Under Construction', val: fmtN(co.underConstruction) + ' units' },
+        { label: 'Delivered 12 Mo', val: fmtN(co.delivered12mo) + ' units' },
+        { label: 'Cap Rate', val: co.capRate != null ? co.capRate.toFixed(1) + '%' : '—' },
+        { label: 'Sale Price / Unit', val: fmtR(co.salePriceUnit) },
+        { label: 'Concession Rate', val: co.concessionRate != null ? co.concessionRate.toFixed(1) + '%' : '—' },
+        { label: 'Sales Volume', val: fmtM(co.salesVolume), sub: co.transactions != null ? co.transactions + ' transactions' : '' }
+      ];
+      const kpiHtml = kpis.map(k => `<div class="cs-kpi-card"><div class="cs-kpi-label">${k.label}</div><div class="cs-kpi-val" style="${k.style||''}">${k.val}</div>${k.sub ? `<div class="cs-kpi-sub">${k.sub}</div>` : ''}</div>`).join('');
+      const brHtml = `<div class="cs-br-row">${[['Studio',co.studio],['1BR',co.br1],['2BR',co.br2],['3BR',co.br3]].map(([l,v]) => `<div class="cs-br-cell"><span class="cs-br-label">${l}</span><span class="cs-br-val">${fmtR(v)}</span></div>`).join('')}</div>`;
+      const rows = cities.map(c => {
+        const rentChg = c.mktRentPrior ? ((c.mktRent - c.mktRentPrior) / c.mktRentPrior * 100) : null;
+        const rentChgHtml = rentChg != null ? ` <span style="font-size:0.75em;${rentChg >= 0 ? 'color:#27ae60' : 'color:#c0392b'}">${rentChg >= 0 ? '+' : ''}${rentChg.toFixed(1)}%</span>` : '';
+        return `<tr>
+          <td><strong>${c.city}</strong></td>
+          <td>${fmtN(c.inventory)}</td>
+          <td style="${vacColor(c.vacancyRate)}">${fmtP(c.vacancyRate)}</td>
+          <td>${fmtN(c.vacantUnits)}</td>
+          <td style="${absColor(c.absorption12mo)}">${absArrow(c.absorption12mo)}</td>
+          <td>${fmtR(c.mktRent)}${rentChgHtml}</td>
+          <td>${fmtSF(c.askingRentSF)}</td>
+          <td>${c.br1 != null ? fmtR(c.br1) : '—'}</td>
+          <td>${c.br2 != null ? fmtR(c.br2) : '—'}</td>
+          <td>${c.br3 != null ? fmtR(c.br3) : '—'}</td>
+          <td>${c.capRate != null ? c.capRate.toFixed(1) + '%' : '—'}</td>
+          <td>${fmtN(c.underConstruction)}</td>
+          <td class="cs-note-cell" title="${(c.note||'').replace(/"/g,"'")}">${c.note ? '📋' : ''}</td>
+        </tr>`;
+      }).join('');
+      return `<div class="cs-section">
+        <div class="cs-section-header">CoStar Multifamily Analytics — ${countyLabel} <span class="cs-pulled">Source: CoStar · Pulled ${cs.pulledDate}</span></div>
+        <div class="cs-kpi-strip">${kpiHtml}</div>
+        <div class="cs-br-header">Market Rent by Bedroom Type (County Average)</div>
+        ${brHtml}
+        <div class="cs-table-header">City-by-City Multifamily Fundamentals</div>
+        <div class="cs-table-wrap">
+          <table class="rc-table cs-table">
+            <thead><tr>
+              <th>City</th><th>Inventory</th><th>Vacancy %</th><th>Vacant Units</th>
+              <th>12-Mo Absorption</th><th>Mkt Rent/Unit</th><th>Rent/SF</th>
+              <th>1BR</th><th>2BR</th><th>3BR</th>
+              <th>Cap Rate</th><th>Under Const.</th><th>Notes</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }
+
     function buildView() {
       const cities = COUNTY_CITIES[activeCounty];
       const cityCount = cities.length;
       const countyLabel = COUNTY_LABELS[activeCounty];
 
       let html = sectionHeader('07', `Rent Comps — ${countyLabel}`,
-        `Source: Rentometer Pro API · Pulled ${rc.pulledDate} · ${cityCount} Cities`);
+        `Source: Rentometer Pro API + CoStar · Pulled ${rc.pulledDate} · ${cityCount} Cities`);
 
-      // CoStar vacancy note
-      const vacNote = activeCounty === 'stanislaus'
-        ? 'Current county-wide vacancy estimate: <strong>~4.4%</strong> (Stanislaus County CEO Housing Report, 2025).'
-        : 'Current county-wide vacancy estimate: <strong>~5.1%</strong> (CoStar San Joaquin County Multifamily, Q1 2026 est.).';
-      html += `<div class="rc-costar-note">
-        <span class="rc-costar-icon">ⓘ</span>
-        <strong>Vacancy &amp; Available Units:</strong> CoStar multifamily vacancy data will be added here once you export your CoStar report.
-        ${vacNote}
-      </div>`;
+      // CoStar multifamily section (live data)
+      html += buildCoStarSection(activeCounty);
 
+      // County + Type + Bedroom filter bar
+      html += `<div class="rc-section-title" style="margin-top:2rem">Rentometer Asking Rent Comps — ${countyLabel}</div>`;
       // County + Type + Bedroom filter bar
       html += `<div class="rc-filter-bar">
         <div class="rc-filter-group">
