@@ -2255,6 +2255,38 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
     padding: 8px 10px;
   }
 }
+/* ── Tab 01 KPI bar — Market Trend arrow ───────────────────── */
+.lmh-trend-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  cursor: default;
+  user-select: none;
+}
+.lmh-trend--tightening {
+  /* supply falling = market heating = green */
+  color: #15803D;
+  background: #DCFCE7;
+  border-color: #86EFAC;
+}
+.lmh-trend--loosening {
+  /* supply rising = market cooling = red */
+  color: #B91C1C;
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+}
+.lmh-trend--stable {
+  /* supply flat = amber */
+  color: #A16207;
+  background: #FEF9C3;
+  border-color: #FDE047;
+}
+
 /* ── Tab 01 KPI bar — Data as of date badge ────────────────── */
 .lmh-data-date {
   font-family: var(--font-mono);

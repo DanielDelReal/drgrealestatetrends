@@ -193,6 +193,26 @@
     }
     function divider() { return '<div class="lmh-metric-divider"></div>'; }
 
+    // Market Trend arrow — based on Months of Supply MoM change
+    // MoS falling = market tightening = bullish (↓ green)
+    // MoS rising  = market loosening = bearish (↑ red)
+    // MoS flat    = stable (→ amber)
+    let trendArrow, trendClass, trendTitle;
+    const mosDiffNum = parseFloat(mosDiff);
+    if (mosDiffNum < -0.05) {
+      trendArrow = '↓';  // supply tightening — bullish for sellers
+      trendClass = 'lmh-trend--tightening';
+      trendTitle = `Supply tightening ${Math.abs(mosDiffNum)} mo MoM — market heating up`;
+    } else if (mosDiffNum > 0.05) {
+      trendArrow = '↑';  // supply loosening — bearish for sellers
+      trendClass = 'lmh-trend--loosening';
+      trendTitle = `Supply loosening +${mosDiffNum} mo MoM — market cooling`;
+    } else {
+      trendArrow = '→';  // stable
+      trendClass = 'lmh-trend--stable';
+      trendTitle = 'Supply stable MoM';
+    }
+
     // Auto-generate Market Summary narrative
     const mosTrend = mos < 3 ? 'tight supply' : mos < 5 ? 'balanced supply' : 'elevated supply';
     const priceTrend = mpDir === 'up' ? `prices up $${Math.abs(mpDiff)}K MoM` : mpDir === 'down' ? `prices down $${Math.abs(mpDiff)}K MoM` : 'prices flat MoM';
@@ -206,6 +226,7 @@
         <div class="lmh-county-label">${countyName}</div>
         ${dateDateBadge}
         <div class="lmh-condition-badge ${condClass}">${condLabel}</div>
+        <span class="lmh-trend-arrow ${trendClass}" title="${trendTitle}">${trendArrow} ${Math.abs(mosDiffNum) > 0.05 ? Math.abs(mosDiffNum) + ' mo' : 'stable'}</span>
       </div>
       <div class="lmh-market-summary">${summaryText}</div>
       <div class="lmh-row-label">Pricing &amp; Supply</div>
