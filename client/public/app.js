@@ -1754,8 +1754,9 @@
       Transaction data reflects 7-year CoStar history. Loan maturity data is national; Central Valley exposure estimated from regional acquisition patterns. Screener scores auto-computed from live CoStar data using a 5-factor model. For informational purposes only; not investment advice.
     </div>
     <div class="brief-footer-right">
-      The Del Real Group · PMZ Real Estate
-      <span>Daniel Del Real · drgrealestatetrends.com</span>
+      Daniel Del Real · The Del Real Group · PMZ Real Estate
+      <span style="display:block;font-weight:700;color:#1a2a3a">(209) 204-0610 · daniel@thedelrealgroup.com</span>
+      <span style="font-weight:400;opacity:0.7">drgrealestatetrends.com</span>
     </div>
   </div>
 
