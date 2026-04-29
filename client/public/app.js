@@ -162,9 +162,10 @@
     const mlpDir = mlpDiff > 0 ? 'up' : mlpDiff < 0 ? 'down' : 'flat';
     const mlpSym = mlpDiff > 0 ? '▲' : mlpDiff < 0 ? '▼' : '—';
     const mlpDiffFmt = `${mlpSym} $${Math.abs(mlpDiff).toLocaleString()}K`;
-    // Sale-to-List spread in $K
-    const spread = mp - mlp;
-    const spreadLabel = spread >= 0 ? `+$${spread}K above list` : `-$${Math.abs(spread)}K below list`;
+    // Sale-to-List spread as percentage (sale price / list price - 1)
+    const spreadPct = mlp > 0 ? parseFloat(((mp / mlp - 1) * 100).toFixed(1)) : 0;
+    const spreadLabel = spreadPct >= 0 ? `+${spreadPct}% over list` : `${spreadPct}% under list`;
+    const spreadDir = spreadPct > 0 ? 'up' : spreadPct < 0 ? 'down' : 'flat';
 
     // Build a tiny 60×20 SVG sparkline from an array of numbers
     function sparkline(arr, color) {
@@ -184,7 +185,7 @@
 
     function metric(label, value, deltaStr, dir, arr) {
       return `<div class="lmh-metric">
-        <div class="lmh-metric-label">${label}</div>
+        <div class="lmh-metric-label" title="${label}">${label}</div>
         <div class="lmh-metric-value">${value}</div>
         ${arr ? sparkline(arr, spColor) : ''}
         <div class="lmh-metric-delta ${dir}">${deltaStr}</div>
@@ -192,18 +193,26 @@
     }
     function divider() { return '<div class="lmh-metric-divider"></div>'; }
 
+    // Auto-generate Market Summary narrative
+    const mosTrend = mos < 3 ? 'tight supply' : mos < 5 ? 'balanced supply' : 'elevated supply';
+    const priceTrend = mpDir === 'up' ? `prices up $${Math.abs(mpDiff)}K MoM` : mpDir === 'down' ? `prices down $${Math.abs(mpDiff)}K MoM` : 'prices flat MoM';
+    const invTrend = invDir === 'up' ? `inventory rising (+${Math.abs(invDiff)} units)` : invDir === 'down' ? `inventory tightening (${invDiff} units)` : 'inventory stable';
+    const sentimentNote = sal > 40 ? `${sal}% of homes sold above asking` : pdrop > 30 ? `${pdrop}% of listings saw price reductions` : `sale-to-list ratio at ${lsr}%`;
+    const summaryText = `${condLabel} conditions with ${mosTrend} (${mos} mo). ${priceTrend.charAt(0).toUpperCase() + priceTrend.slice(1)} to $${mp}K median, ${invTrend}. ${sentimentNote.charAt(0).toUpperCase() + sentimentNote.slice(1)}.`;
+
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
         <div class="lmh-condition-badge ${condClass}">${condLabel}</div>
       </div>
+      <div class="lmh-market-summary">${summaryText}</div>
       <div class="lmh-row-label">Pricing &amp; Supply</div>
       <div class="lmh-metrics">
         ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir, data.medianPrice)}
         ${divider()}
         ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir, data.medianListPrice)}
         ${divider()}
-        ${metric('Sale vs List', spreadLabel, '', 'flat', null)}
+        ${metric('Sale vs List', spreadLabel, '', spreadDir, null)}
         ${divider()}
         ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir, data.activeInv)}
         ${divider()}

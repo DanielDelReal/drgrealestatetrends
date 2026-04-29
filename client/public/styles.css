@@ -2255,3 +2255,35 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
     padding: 8px 10px;
   }
 }
+
+/* ── Tab 01 KPI bar — Market Summary narrative ──────────────────────── */
+.lmh-market-summary {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+  padding: 6px 18px 10px 18px;
+  border-bottom: 1px solid var(--rule-light);
+  margin-bottom: 2px;
+  font-style: italic;
+}
+
+/* ── Tab 01 KPI bar — metric cell overflow protection ───────────────── */
+.lmh-metric {
+  min-width: 0;
+  overflow: hidden;
+}
+.lmh-metric-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lmh-metric-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lmh-metric-delta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
