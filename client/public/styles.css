@@ -2144,3 +2144,31 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* ─── TAB REFRESH BUTTON ─────────────────────────────────────────────────────── */
+.tab-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.7);
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+.tab-refresh-btn:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.4);
+  color: #fff;
+}
+.tab-refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

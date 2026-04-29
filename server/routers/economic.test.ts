@@ -100,9 +100,34 @@ function csvToFredJson(csv: string): string {
   return JSON.stringify({ observations });
 }
 
-function mockFetchForUrl(url: string): Response {
+/**
+ * Build a combined BLS v2 response for multiple series.
+ * The v2 POST endpoint accepts multiple series IDs in one request body.
+ */
+function makeCombinedBLSResponse(seriesIds: string[]): string {
+  const seriesMap: Record<string, string> = {
+    LNS14000000: BLS_UNEMPLOYMENT,
+    CES0000000001: BLS_PAYROLLS,
+    CUUR0000SA0: BLS_CPI,
+    LASST060000000000003: BLS_CA_UNEMP,
+  };
+  const series = seriesIds.map(id => {
+    const mock = seriesMap[id];
+    if (mock) return JSON.parse(mock).Results.series[0];
+    return { seriesID: id, data: [] };
+  });
+  return JSON.stringify({
+    status: "REQUEST_SUCCEEDED",
+    responseTime: 50,
+    message: [],
+    Results: { series },
+  });
+}
+
+async function mockFetchForRequest(url: string, init?: RequestInit): Promise<Response> {
   const u = url.toString();
   let body = "";
+
   // FRED JSON API calls (contain 'stlouisfed.org')
   if (u.includes("stlouisfed.org")) {
     if (u.includes("MORTGAGE30US")) body = csvToFredJson(FRED_30YR_CSV);
@@ -111,11 +136,20 @@ function mockFetchForUrl(url: string): Response {
     else if (u.includes("FEDFUNDS")) body = csvToFredJson(FRED_FEDFUNDS_CSV);
     else body = JSON.stringify({ observations: [] });
   }
-  // BLS API calls
-  else if (u.includes("LNS14000000")) body = BLS_UNEMPLOYMENT;
-  else if (u.includes("CES0000000001")) body = BLS_PAYROLLS;
-  else if (u.includes("CUUR0000SA0")) body = BLS_CPI;
-  else if (u.includes("LASST060000000000003")) body = BLS_CA_UNEMP;
+  // BLS v2 POST — series IDs are in the request body, not the URL
+  else if (u.includes("api.bls.gov") && init?.method === "POST") {
+    const reqBody = typeof init.body === "string" ? JSON.parse(init.body) : {};
+    const seriesIds: string[] = reqBody.seriesid ?? [];
+    body = makeCombinedBLSResponse(seriesIds);
+  }
+  // BLS v1 GET fallback — series ID is in the URL path
+  else if (u.includes("api.bls.gov")) {
+    if (u.includes("LNS14000000")) body = BLS_UNEMPLOYMENT;
+    else if (u.includes("CES0000000001")) body = BLS_PAYROLLS;
+    else if (u.includes("CUUR0000SA0")) body = BLS_CPI;
+    else if (u.includes("LASST060000000000003")) body = BLS_CA_UNEMP;
+    else body = "";
+  }
   else body = "";
 
   return new Response(body, { status: 200 });
@@ -125,7 +159,9 @@ function mockFetchForUrl(url: string): Response {
 
 describe("economicRouter.getLiveData", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(mockFetchForUrl(url))));
+    // Stub process.env so the router uses the v2 BLS API path
+    process.env.BLS_API_KEY = "test-bls-key-12345678901234567890";
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => mockFetchForRequest(url, init)));
   });
 
   it("returns all expected series keys", async () => {
@@ -196,11 +232,17 @@ describe("economicRouter.getLiveData", () => {
   });
 
   it("gracefully handles a fetch failure for one series", async () => {
-    vi.stubGlobal("fetch", vi.fn((url: string) => {
-      if (url.toString().includes("CUUR0000SA0")) {
-        return Promise.reject(new Error("Network error"));
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      const u = url.toString();
+      // For BLS v2 POST: reject only if the body contains CUUR0000SA0
+      if (u.includes("api.bls.gov") && init?.method === "POST") {
+        const reqBody = typeof init.body === "string" ? JSON.parse(init.body) : {};
+        const seriesIds: string[] = reqBody.seriesid ?? [];
+        if (seriesIds.includes("CUUR0000SA0")) {
+          return Promise.reject(new Error("Network error"));
+        }
       }
-      return Promise.resolve(mockFetchForUrl(url.toString()));
+      return mockFetchForRequest(url, init);
     }));
 
     const caller = economicRouter.createCaller({} as never);

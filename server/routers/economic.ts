@@ -96,10 +96,38 @@ async function fetchFredCsvFallback(url: string, months: number): Promise<{ date
 
 /**
  * Fetch a BLS series and return the last N monthly observations.
+ * Uses API v2 with registration key when BLS_API_KEY is set (500 req/day),
+ * otherwise falls back to v1 (25 req/day per IP).
  */
 async function fetchBlsSeries(seriesId: string, months = 15): Promise<{ date: string; value: number }[]> {
-  const url = `https://api.bls.gov/publicAPI/v1/timeseries/data/${seriesId}`;
-  const resp = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  const blsKey = ENV.blsApiKey;
+  const currentYear = new Date().getFullYear().toString();
+  const startYear = (new Date().getFullYear() - 3).toString();
+
+  let url: string;
+  let fetchOpts: RequestInit;
+
+  if (blsKey) {
+    // v2 API with key — POST with JSON body, 500 req/day
+    url = "https://api.bls.gov/publicAPI/v2/timeseries/data/";
+    fetchOpts = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        seriesid: [seriesId],
+        startyear: startYear,
+        endyear: currentYear,
+        registrationkey: blsKey,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    };
+  } else {
+    // v1 API without key — GET, 25 req/day per IP
+    url = `https://api.bls.gov/publicAPI/v1/timeseries/data/${seriesId}`;
+    fetchOpts = { signal: AbortSignal.timeout(10_000) };
+  }
+
+  const resp = await fetch(url, fetchOpts);
   if (!resp.ok) throw new Error(`BLS ${seriesId} HTTP ${resp.status}`);
   const json = (await resp.json()) as {
     status: string;

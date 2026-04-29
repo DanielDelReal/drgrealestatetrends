@@ -8,4 +8,5 @@ export const ENV = {
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
   fredApiKey: process.env.FRED_API_KEY ?? "",
+  blsApiKey: process.env.BLS_API_KEY ?? "",
 };

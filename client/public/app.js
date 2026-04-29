@@ -112,6 +112,20 @@
       condClass = 'lmh-cond--buyers';
     }
 
+    const closed = last(data.closedSales);
+    const closedPrev = prev(data.closedSales);
+    const closedDiff = closed - closedPrev;
+    const closedDir = closedDiff > 0 ? 'up' : closedDiff < 0 ? 'down' : 'flat';
+    const closedSym = closedDiff > 0 ? '▲' : closedDiff < 0 ? '▼' : '—';
+    const closedDiffFmt = `${closedSym} ${Math.abs(closedDiff)} units`;
+
+    const pending = last(data.pendingSales);
+    const pendingPrev = prev(data.pendingSales);
+    const pendingDiff = pending - pendingPrev;
+    const pendingDir = pendingDiff > 0 ? 'up' : pendingDiff < 0 ? 'down' : 'flat';
+    const pendingSym = pendingDiff > 0 ? '▲' : pendingDiff < 0 ? '▼' : '—';
+    const pendingDiffFmt = `${pendingSym} ${Math.abs(pendingDiff)} units`;
+
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
@@ -140,6 +154,18 @@
           <div class="lmh-metric-label">Days on Market</div>
           <div class="lmh-metric-value">${dom} d</div>
           <div class="lmh-metric-delta ${domDir}">${domDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Closed Sales</div>
+          <div class="lmh-metric-value">${closed.toLocaleString()}</div>
+          <div class="lmh-metric-delta ${closedDir}">${closedDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Pending Sales</div>
+          <div class="lmh-metric-value">${pending.toLocaleString()}</div>
+          <div class="lmh-metric-delta ${pendingDir}">${pendingDiffFmt} MoM</div>
         </div>
       </div>
     </div>`;
@@ -180,7 +206,10 @@
       <span class="section-num">01</span>
       <span class="section-title">Local Market Health</span>
       <span class="section-meta">${rangeLabel}</span>
-      <span style="margin-left:auto;display:flex;align-items:center;gap:8px">${liveTag}</span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        ${liveTag}
+        <button class="tab-refresh-btn" id="tab01RefreshBtn" title="Re-fetch latest Redfin data">&#8635; Refresh</button>
+      </span>
     </div>`;
 
     // KPI Bar — 4 metrics per county side by side
@@ -296,6 +325,16 @@
 
     html += `</tbody></table></div>`;
     app.innerHTML = html;
+
+    // Wire Tab 01 Refresh button
+    const tab01RefreshBtn = document.getElementById('tab01RefreshBtn');
+    if (tab01RefreshBtn) {
+      tab01RefreshBtn.addEventListener('click', () => {
+        tab01RefreshBtn.innerHTML = '&#8635; Loading...';
+        tab01RefreshBtn.disabled = true;
+        renderTab0();
+      });
+    }
 
     // Render charts
     C.lineChart(document.getElementById('ch-medprice'), {
