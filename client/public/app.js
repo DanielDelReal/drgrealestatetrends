@@ -98,8 +98,25 @@
     const domSym = domDiff > 0 ? '▲' : domDiff < 0 ? '▼' : '—';
     const domDiffFmt = `${domSym} ${Math.abs(domDiff)} d`;
 
+    // Market Condition badge — derived from Months of Supply
+    // < 3 mo = Seller's Market | 3–6 mo = Balanced | > 6 mo = Buyer's Market
+    let condLabel, condClass;
+    if (mos < 3) {
+      condLabel = "Seller's Market";
+      condClass = 'lmh-cond--sellers';
+    } else if (mos <= 6) {
+      condLabel = 'Balanced Market';
+      condClass = 'lmh-cond--balanced';
+    } else {
+      condLabel = "Buyer's Market";
+      condClass = 'lmh-cond--buyers';
+    }
+
     return `<div class="lmh-county-panel ${colorClass}">
-      <div class="lmh-county-label">${countyName}</div>
+      <div class="lmh-county-header-row">
+        <div class="lmh-county-label">${countyName}</div>
+        <div class="lmh-condition-badge ${condClass}">${condLabel}</div>
+      </div>
       <div class="lmh-metrics">
         <div class="lmh-metric">
           <div class="lmh-metric-label">Median Price</div>
@@ -150,12 +167,21 @@
   }
 
   // ─── TAB 1: LOCAL MARKET HEALTH ─────────────────────────────────────────────
-  function renderTab0() {
-    const s = D.market.stanislaus;
-    const j = D.market.sanJoaquin;
-    const m = D.months;
+  function renderTab0WithData(s, j, m, isLive, lastUpdated) {
+    const rangeLabel = m.length > 0
+      ? `${m[0]} \u2013 ${m[m.length - 1]} \u00b7 Stanislaus &amp; San Joaquin Counties`
+      : 'Jan 2025 \u2013 Mar 2026 \u00b7 Stanislaus &amp; San Joaquin Counties';
 
-    let html = sectionHeader('01', 'Local Market Health', 'Jan 2025 – Mar 2026 · Stanislaus &amp; San Joaquin Counties');
+    const liveTag = isLive
+      ? `<span class="re-live-badge" title="Live data from Redfin Data Center">&#9679; LIVE</span><span class="re-updated-ts">Updated ${new Date(lastUpdated).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>`
+      : '';
+
+    let html = `<div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">Local Market Health</span>
+      <span class="section-meta">${rangeLabel}</span>
+      <span style="margin-left:auto;display:flex;align-items:center;gap:8px">${liveTag}</span>
+    </div>`;
 
     // KPI Bar — 4 metrics per county side by side
     html += `<div class="lmh-kpi-bar">
@@ -303,6 +329,42 @@
         { label: 'San Joaquin', data: j.dom, color: SJ_COLOR }
       ], fmt: 'days', height: 165
     });
+  }
+
+  async function renderTab0() {
+    // Show skeleton while loading
+    app.innerHTML = `<div class="re-loading-skeleton">
+      <div class="re-skeleton-header"></div>
+      <div class="re-skeleton-kpi-bar"><div class="re-skeleton-kpi"></div><div class="re-skeleton-kpi"></div></div>
+      <div class="re-skeleton-charts"></div>
+    </div>`;
+
+    let liveData = null;
+    let isLive = false;
+    try {
+      const resp = await fetch('/api/trpc/market.getLiveData?batch=1&input=%7B%7D', { credentials: 'include' });
+      if (resp.ok) {
+        const json = await resp.json();
+        const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+        const data = raw?.json ?? raw;
+        if (data && data.months && data.months.length > 0) {
+          liveData = data;
+          isLive = true;
+        }
+      }
+    } catch (err) {
+      console.warn('[Tab01] Live data fetch failed, using static fallback:', err);
+    }
+
+    if (liveData) {
+      // Merge live Redfin data with static data (keep listSale from static since Redfin doesn\'t have it)
+      const s = { ...D.market.stanislaus, ...liveData.stanislaus, listSale: D.market.stanislaus.listSale };
+      const j = { ...D.market.sanJoaquin, ...liveData.sanJoaquin, listSale: D.market.sanJoaquin.listSale };
+      const m = liveData.months;
+      renderTab0WithData(s, j, m, true, liveData.lastUpdated);
+    } else {
+      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null);
+    }
   }
 
   // ─── TAB 2: DISTRESSED PIPELINE ─────────────────────────────────────────────

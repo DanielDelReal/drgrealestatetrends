@@ -504,6 +504,44 @@ body {
   opacity: 0.5;
   cursor: not-allowed;
 }
+/* ─── Tab 01 Market Condition badge ────────────────────────────────────────── */
+.lmh-county-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lmh-condition-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.lmh-cond--sellers {
+  background: #DCFCE7;
+  color: #15803D;
+  border: 1px solid #86EFAC;
+}
+.lmh-cond--balanced {
+  background: #FEF9C3;
+  color: #A16207;
+  border: 1px solid #FDE047;
+}
+.lmh-cond--buyers {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: 1px solid #FCA5A5;
+}
+/* Remove the old margin-bottom from lmh-county-label since header-row handles spacing */
+.lmh-county-label {
+  margin-bottom: 0 !important;
+}
+
 /* Spread KPI cell — amber accent to distinguish from rate cells */
 .re-kpi-cell--spread {
   border-left: 2px solid #D97706;
