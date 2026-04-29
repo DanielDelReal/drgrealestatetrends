@@ -140,6 +140,21 @@
     const lsrSym = lsrDiff > 0 ? '▲' : lsrDiff < 0 ? '▼' : '—';
     const lsrDiffFmt = `${lsrSym} ${Math.abs(lsrDiff)}%`;
 
+    const pdrop = parseFloat((last(data.priceDrop || []) * 100).toFixed(1));
+    const pdropPrev = parseFloat((prev(data.priceDrop || []) * 100).toFixed(1));
+    const pdropDiff = parseFloat((pdrop - pdropPrev).toFixed(1));
+    // Price drops rising = bearish (red), falling = bullish (green)
+    const pdropDir = pdropDiff > 0 ? 'down' : pdropDiff < 0 ? 'up' : 'flat';
+    const pdropSym = pdropDiff > 0 ? '▲' : pdropDiff < 0 ? '▼' : '—';
+    const pdropDiffFmt = `${pdropSym} ${Math.abs(pdropDiff)}pp MoM`;
+
+    const sal = parseFloat((last(data.soldAboveList || []) * 100).toFixed(1));
+    const salPrev = parseFloat((prev(data.soldAboveList || []) * 100).toFixed(1));
+    const salDiff = parseFloat((sal - salPrev).toFixed(1));
+    const salDir = salDiff > 0 ? 'up' : salDiff < 0 ? 'down' : 'flat';
+    const salSym = salDiff > 0 ? '▲' : salDiff < 0 ? '▼' : '—';
+    const salDiffFmt = `${salSym} ${Math.abs(salDiff)}pp MoM`;
+
     return `<div class="lmh-county-panel ${colorClass}">
       <div class="lmh-county-header-row">
         <div class="lmh-county-label">${countyName}</div>
@@ -192,6 +207,18 @@
           <div class="lmh-metric-label">List-to-Sale</div>
           <div class="lmh-metric-value">${lsr}%</div>
           <div class="lmh-metric-delta ${lsrDir}">${lsrDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Price Drops</div>
+          <div class="lmh-metric-value">${pdrop}%</div>
+          <div class="lmh-metric-delta ${pdropDir}">${pdropDiffFmt}</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Sold Above List</div>
+          <div class="lmh-metric-value">${sal}%</div>
+          <div class="lmh-metric-delta ${salDir}">${salDiffFmt}</div>
         </div>
       </div>
     </div>`;
@@ -459,21 +486,23 @@
     if (liveData) {
       // Merge live Redfin data with static data
       // Use live newListings and listSale if available, else fall back to static
+      const liveOrStatic = (liveArr, staticArr) =>
+        (liveArr && liveArr.length > 0) ? liveArr : (staticArr || []);
       const s = {
         ...D.market.stanislaus,
         ...liveData.stanislaus,
-        newListings: (liveData.stanislaus.newListings && liveData.stanislaus.newListings.length > 0)
-          ? liveData.stanislaus.newListings : D.market.stanislaus.newListings,
-        listSale: (liveData.stanislaus.listSale && liveData.stanislaus.listSale.length > 0)
-          ? liveData.stanislaus.listSale : D.market.stanislaus.listSale,
+        newListings:   liveOrStatic(liveData.stanislaus.newListings,   D.market.stanislaus.newListings),
+        listSale:      liveOrStatic(liveData.stanislaus.listSale,      D.market.stanislaus.listSale),
+        priceDrop:     liveOrStatic(liveData.stanislaus.priceDrop,     D.market.stanislaus.priceDrop),
+        soldAboveList: liveOrStatic(liveData.stanislaus.soldAboveList, D.market.stanislaus.soldAboveList),
       };
       const j = {
         ...D.market.sanJoaquin,
         ...liveData.sanJoaquin,
-        newListings: (liveData.sanJoaquin.newListings && liveData.sanJoaquin.newListings.length > 0)
-          ? liveData.sanJoaquin.newListings : D.market.sanJoaquin.newListings,
-        listSale: (liveData.sanJoaquin.listSale && liveData.sanJoaquin.listSale.length > 0)
-          ? liveData.sanJoaquin.listSale : D.market.sanJoaquin.listSale,
+        newListings:   liveOrStatic(liveData.sanJoaquin.newListings,   D.market.sanJoaquin.newListings),
+        listSale:      liveOrStatic(liveData.sanJoaquin.listSale,      D.market.sanJoaquin.listSale),
+        priceDrop:     liveOrStatic(liveData.sanJoaquin.priceDrop,     D.market.sanJoaquin.priceDrop),
+        soldAboveList: liveOrStatic(liveData.sanJoaquin.soldAboveList, D.market.sanJoaquin.soldAboveList),
       };
       const m = liveData.months;
       renderTab0WithData(s, j, m, true, liveData.lastUpdated, zhviData);
