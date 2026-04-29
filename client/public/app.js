@@ -1069,8 +1069,276 @@
     app.innerHTML = html;
   }
 
+  // ─── TAB 09: MULTIFAMILY TRANSACTION TRENDS ─────────────────────────────────
+  function renderTab8() {
+    const d = MIT_DATA.mfTransactions;
+    const stan = d.stanislaus;
+    const sj   = d.sanJoaquin;
+    const dm   = d.debtMaturity;
+    const yrs  = d.years;
+
+    const fmtM = v => v != null ? '$' + v + 'M' : '—';
+    const fmtK = v => v != null ? '$' + Math.round(v/1000) + 'K' : '—';
+    const fmtP = v => v != null ? v.toFixed(1) + '%' : '—';
+    const fmtN = v => v != null ? v.toLocaleString() : '—';
+    const fmtB = v => '$' + v + 'B';
+
+    let html = sectionHeader('09', 'Multifamily Transaction Trends',
+      'CoStar Multifamily Analytics · 7-Year History (2020–2026) · Loan Maturity Wall 2026–2028');
+
+    // ── Section 1: County KPI Comparison ──
+    html += `<div class="mft-county-strip">
+      <div class="mft-county-card mft-stan">
+        <div class="mft-county-name">STANISLAUS COUNTY</div>
+        <div class="mft-county-kpis">
+          <div class="mft-kpi"><div class="mft-kl">Sales Volume (TTM)</div><div class="mft-kv">${fmtM(stan.currentKPIs.salesVolumeTTM)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Transactions (TTM)</div><div class="mft-kv">${stan.currentKPIs.transactionsTTM}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Mkt Sale Price/Unit</div><div class="mft-kv">${fmtK(stan.currentKPIs.mktSalePriceUnit)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Asking Price/Unit</div><div class="mft-kv">${fmtK(stan.currentKPIs.askingPriceUnit)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Sale-to-Ask Diff</div><div class="mft-kv" style="color:#c0392b">${stan.currentKPIs.saleToAskDiff}%</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Market Cap Rate</div><div class="mft-kv" style="color:#27ae60">${fmtP(stan.currentKPIs.mktCapRate)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Months to Sale</div><div class="mft-kv">${stan.currentKPIs.monthsToSale}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">For Sale Listings</div><div class="mft-kv">${stan.currentKPIs.forSaleListings}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">For Sale Units</div><div class="mft-kv">${fmtN(stan.currentKPIs.forSaleUnits)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Vacancy Rate</div><div class="mft-kv">${fmtP(stan.currentKPIs.vacancy)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Inventory Units</div><div class="mft-kv">${fmtN(stan.currentKPIs.inventory)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Under Construction</div><div class="mft-kv">${fmtN(stan.currentKPIs.underConstr)}</div></div>
+        </div>
+      </div>
+      <div class="mft-county-card mft-sj">
+        <div class="mft-county-name">SAN JOAQUIN COUNTY</div>
+        <div class="mft-county-kpis">
+          <div class="mft-kpi"><div class="mft-kl">Sales Volume (TTM)</div><div class="mft-kv">${fmtM(sj.currentKPIs.salesVolumeTTM)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Transactions (TTM)</div><div class="mft-kv">${sj.currentKPIs.transactionsTTM}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Mkt Sale Price/Unit</div><div class="mft-kv">${fmtK(sj.currentKPIs.mktSalePriceUnit)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Asking Price/Unit</div><div class="mft-kv">${fmtK(sj.currentKPIs.askingPriceUnit)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Sale-to-Ask Diff</div><div class="mft-kv" style="color:#c0392b">${sj.currentKPIs.saleToAskDiff}%</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Market Cap Rate</div><div class="mft-kv" style="color:#27ae60">${fmtP(sj.currentKPIs.mktCapRate)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Months to Sale</div><div class="mft-kv">${sj.currentKPIs.monthsToSale}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">For Sale Listings</div><div class="mft-kv">${sj.currentKPIs.forSaleListings}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">For Sale Units</div><div class="mft-kv">${fmtN(sj.currentKPIs.forSaleUnits)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Vacancy Rate</div><div class="mft-kv">${fmtP(sj.currentKPIs.vacancy)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Inventory Units</div><div class="mft-kv">${fmtN(sj.currentKPIs.inventory)}</div></div>
+          <div class="mft-kpi"><div class="mft-kl">Under Construction</div><div class="mft-kv">${fmtN(sj.currentKPIs.underConstr)}</div></div>
+        </div>
+      </div>
+    </div>`;
+
+    // ── Section 2: 7-Year Trend Charts ──
+    html += `<div class="mft-section-title">7-Year Transaction History (2020–2026) — CoStar Data</div>`;
+    html += `<div class="mft-charts-grid">`;
+
+    // Chart helper: dual-county bar chart
+    function dualBarChart(title, stanVals, sjVals, fmtFn, unit) {
+      const maxVal = Math.max(...stanVals, ...sjVals);
+      const barW = 18; const gap = 3; const groupW = barW*2+gap+12; const padL=48; const padB=28; const padT=16;
+      const chartW = yrs.length * groupW + padL + 16;
+      const chartH = 140;
+      const scale = v => v != null ? ((chartH - padB - padT) * v / maxVal) : 0;
+
+      let bars = '';
+      yrs.forEach((yr, i) => {
+        const x = padL + i * groupW;
+        const sv = stanVals[i]; const jv = sjVals[i];
+        const sh = scale(sv); const jh = scale(jv);
+        bars += `<rect x="${x}" y="${chartH-padB-sh}" width="${barW}" height="${sh}" fill="#B8542E" opacity="0.85"/>`;
+        bars += `<rect x="${x+barW+gap}" y="${chartH-padB-jh}" width="${barW}" height="${jh}" fill="#3A5A7C" opacity="0.85"/>`;
+        bars += `<text x="${x+barW}" y="${chartH-padB+12}" text-anchor="middle" font-size="8" fill="#666">${yr}</text>`;
+        if (sv != null) bars += `<text x="${x+barW/2}" y="${chartH-padB-sh-3}" text-anchor="middle" font-size="7" fill="#B8542E">${fmtFn(sv)}</text>`;
+        if (jv != null) bars += `<text x="${x+barW+gap+barW/2}" y="${chartH-padB-jh-3}" text-anchor="middle" font-size="7" fill="#3A5A7C">${fmtFn(jv)}</text>`;
+      });
+
+      // Y axis
+      let yAxis = '';
+      for (let t=0; t<=4; t++) {
+        const yv = maxVal * t / 4;
+        const yp = chartH - padB - scale(yv);
+        yAxis += `<line x1="${padL-4}" y1="${yp}" x2="${chartW-8}" y2="${yp}" stroke="#e8e0d0" stroke-width="0.5"/>`;
+        yAxis += `<text x="${padL-6}" y="${yp+3}" text-anchor="end" font-size="7" fill="#999">${fmtFn(yv)}</text>`;
+      }
+
+      return `<div class="mft-chart-box">
+        <div class="mft-chart-title">${title}</div>
+        <svg width="100%" viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="xMidYMid meet">
+          ${yAxis}${bars}
+          <line x1="${padL}" y1="${chartH-padB}" x2="${chartW-8}" y2="${chartH-padB}" stroke="#8B7355" stroke-width="1"/>
+        </svg>
+        <div class="mft-chart-legend"><span style="color:#B8542E">■</span> Stanislaus &nbsp;<span style="color:#3A5A7C">■</span> San Joaquin</div>
+      </div>`;
+    }
+
+    // Chart helper: dual-county line chart
+    function dualLineChart(title, stanVals, sjVals, fmtFn) {
+      const allVals = [...stanVals, ...sjVals].filter(v => v != null);
+      const minVal = Math.min(...allVals); const maxVal = Math.max(...allVals);
+      const range = maxVal - minVal || 1;
+      const padL=48; const padB=28; const padT=16; const chartH=140;
+      const chartW = yrs.length * 60 + padL + 16;
+      const scaleY = v => padT + (chartH - padB - padT) * (1 - (v - minVal) / range);
+      const scaleX = i => padL + i * ((chartW - padL - 16) / (yrs.length - 1));
+
+      const linePoints = (vals, col) => {
+        const pts = vals.map((v,i) => v != null ? `${scaleX(i)},${scaleY(v)}` : null).filter(Boolean);
+        return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>
+          ${vals.map((v,i) => v != null ? `<circle cx="${scaleX(i)}" cy="${scaleY(v)}" r="3" fill="${col}"/><text x="${scaleX(i)}" y="${scaleY(v)-6}" text-anchor="middle" font-size="7" fill="${col}">${fmtFn(v)}</text>` : '').join('')}`;
+      };
+
+      let yAxis = '';
+      for (let t=0; t<=4; t++) {
+        const yv = minVal + range * t / 4;
+        const yp = scaleY(yv);
+        yAxis += `<line x1="${padL-4}" y1="${yp}" x2="${chartW-8}" y2="${yp}" stroke="#e8e0d0" stroke-width="0.5"/>`;
+        yAxis += `<text x="${padL-6}" y="${yp+3}" text-anchor="end" font-size="7" fill="#999">${fmtFn(yv)}</text>`;
+      }
+      const xLabels = yrs.map((yr,i) => `<text x="${scaleX(i)}" y="${chartH-padB+12}" text-anchor="middle" font-size="8" fill="#666">${yr}</text>`).join('');
+
+      return `<div class="mft-chart-box">
+        <div class="mft-chart-title">${title}</div>
+        <svg width="100%" viewBox="0 0 ${chartW} ${chartH}" preserveAspectRatio="xMidYMid meet">
+          ${yAxis}${xLabels}
+          ${linePoints(stanVals, '#B8542E')}
+          ${linePoints(sjVals, '#3A5A7C')}
+          <line x1="${padL}" y1="${chartH-padB}" x2="${chartW-8}" y2="${chartH-padB}" stroke="#8B7355" stroke-width="1"/>
+        </svg>
+        <div class="mft-chart-legend"><span style="color:#B8542E">■</span> Stanislaus &nbsp;<span style="color:#3A5A7C">■</span> San Joaquin</div>
+      </div>`;
+    }
+
+    html += dualBarChart('Sales Volume ($M)', stan.salesVolume, sj.salesVolume, v => '$'+Math.round(v)+'M', '$M');
+    html += dualBarChart('Transaction Count', stan.transactions, sj.transactions, v => Math.round(v), '');
+    html += dualLineChart('Cap Rate (%)', stan.capRate, sj.capRate, v => v.toFixed(1)+'%');
+    html += dualLineChart('Market Sale Price / Unit', stan.salePricePerUnit, sj.salePricePerUnit, v => '$'+Math.round(v/1000)+'K');
+    html += dualLineChart('Market Rent / Unit', stan.mktRentUnit, sj.mktRentUnit, v => '$'+Math.round(v));
+    html += dualLineChart('Rent Growth YoY (%)', stan.rentGrowth, sj.rentGrowth, v => v.toFixed(1)+'%');
+    html += `</div>`;
+
+    // ── Section 3: Loan Maturity Wall ──
+    html += `<div class="mft-section-title" style="margin-top:2rem">National CRE Loan Maturity Wall — 2023–2028</div>`;
+    html += `<div class="mft-debt-grid">`;
+
+    // Maturity wall bar chart
+    const dmYrs = dm.national.years;
+    const dmCRE = dm.national.totalCRE;
+    const dmMF  = dm.national.multifamily;
+    const dmMax = Math.max(...dmCRE);
+    const dmW = dmYrs.length * 80 + 60;
+    const dmH = 160;
+    const dmScale = v => (dmH - 50) * v / dmMax;
+
+    let dmBars = '';
+    dmYrs.forEach((yr, i) => {
+      const x = 48 + i * 80;
+      const cre = dmCRE[i]; const mf = dmMF[i];
+      const creH = dmScale(cre); const mfH = dmScale(mf);
+      const isHighlight = yr >= 2026 && yr <= 2027;
+      dmBars += `<rect x="${x}" y="${dmH-40-creH}" width="32" height="${creH}" fill="${isHighlight ? '#c0392b' : '#8B7355'}" opacity="0.7"/>`;
+      dmBars += `<rect x="${x}" y="${dmH-40-mfH}" width="32" height="${mfH}" fill="${isHighlight ? '#e74c3c' : '#B8542E'}" opacity="0.9"/>`;
+      dmBars += `<text x="${x+16}" y="${dmH-40+14}" text-anchor="middle" font-size="9" fill="#333" font-weight="${isHighlight?'bold':'normal'}">${yr}</text>`;
+      dmBars += `<text x="${x+16}" y="${dmH-40-creH-4}" text-anchor="middle" font-size="8" fill="${isHighlight?'#c0392b':'#666'}">${fmtB(cre)}</text>`;
+    });
+    // Y axis gridlines
+    let dmAxis = '';
+    [0,250,500,750,1000].forEach(v => {
+      const yp = dmH - 40 - dmScale(v);
+      dmAxis += `<line x1="44" y1="${yp}" x2="${dmW-8}" y2="${yp}" stroke="#e8e0d0" stroke-width="0.5"/>`;
+      dmAxis += `<text x="42" y="${yp+3}" text-anchor="end" font-size="7" fill="#999">${fmtB(v)}</text>`;
+    });
+
+    html += `<div class="mft-debt-chart">
+      <div class="mft-chart-title">Total CRE Maturities by Year (All Property Types)</div>
+      <svg width="100%" viewBox="0 0 ${dmW} ${dmH}" preserveAspectRatio="xMidYMid meet">
+        ${dmAxis}${dmBars}
+        <line x1="44" y1="${dmH-40}" x2="${dmW-8}" y2="${dmH-40}" stroke="#8B7355" stroke-width="1"/>
+        <text x="${dmW/2}" y="${dmH-4}" text-anchor="middle" font-size="8" fill="#999">Source: Mortgage Bankers Association / Kaplan Group, 2026</text>
+      </svg>
+      <div class="mft-chart-legend"><span style="color:#c0392b">■</span> 2026–2027 Peak Pressure &nbsp;<span style="color:#B8542E">■</span> Multifamily Portion &nbsp;<span style="color:#8B7355">■</span> Total CRE</div>
+    </div>`;
+
+    // Key stats callout cards
+    html += `<div class="mft-stat-cards">`;
+    dm.keyStats.forEach(s => {
+      html += `<div class="mft-stat-card"><div class="mft-stat-val">${s.value}</div><div class="mft-stat-lbl">${s.label}</div><div class="mft-stat-sub">${s.sub}</div></div>`;
+    });
+    html += `</div>`;
+    html += `</div>`; // end mft-debt-grid
+
+    // ── Section 4: Delinquency Rates by Lender Type ──
+    html += `<div class="mft-section-title" style="margin-top:1.5rem">Delinquency Rates by Lender Type (Q1 2026)</div>`;
+    html += `<div class="mft-delinq-grid">`;
+    dm.delinquency.forEach(d => {
+      const barPct = Math.min(d.rate / 8 * 100, 100);
+      const col = d.rate > 5 ? '#c0392b' : d.rate > 2 ? '#e67e22' : '#27ae60';
+      html += `<div class="mft-delinq-row">
+        <div class="mft-delinq-lender">${d.lender}</div>
+        <div class="mft-delinq-bar-wrap"><div class="mft-delinq-bar" style="width:${barPct}%;background:${col}"></div></div>
+        <div class="mft-delinq-rate" style="color:${col}">${d.rate.toFixed(2)}%</div>
+        <div class="mft-delinq-note">${d.note}</div>
+      </div>`;
+    });
+    html += `</div>`;
+
+    // ── Section 5: Loan Reset Risk Cohorts ──
+    html += `<div class="mft-section-title" style="margin-top:1.5rem">Loan Reset Risk Cohorts — Central Valley Exposure</div>`;
+    html += `<div class="mft-table-wrap"><table class="mft-table">`;
+    html += `<thead><tr><th>Acquisition Vintage</th><th>Loan Type</th><th>Reset Year</th><th>Risk Level</th><th>Key Issue</th></tr></thead><tbody>`;
+    dm.resetCohorts.forEach(c => {
+      const riskCol = c.riskLevel === 'HIGH' ? '#c0392b' : c.riskLevel === 'MEDIUM' ? '#e67e22' : '#27ae60';
+      html += `<tr>
+        <td><strong>${c.vintage}</strong></td>
+        <td>${c.loanType}</td>
+        <td><strong>${c.resetYear}</strong></td>
+        <td><span class="mft-risk-pill" style="background:${riskCol}">${c.riskLevel}</span></td>
+        <td>${c.note}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+
+    // ── Section 6: Central Valley Cap Rate Advantage ──
+    html += `<div class="mft-section-title" style="margin-top:1.5rem">Central Valley Cap Rate Advantage vs. Coastal CA</div>`;
+    const cv = dm.centralValley;
+    html += `<div class="mft-cv-grid">
+      <div class="mft-cv-card mft-cv-sj">
+        <div class="mft-cv-label">San Joaquin County</div>
+        <div class="mft-cv-rate">${cv.sanJoaquinCapRate.toFixed(1)}%</div>
+        <div class="mft-cv-sub">Cap Rate</div>
+        <div class="mft-cv-badge mft-cv-positive">✓ Positive Leverage</div>
+        <div class="mft-cv-note">Cap rate exceeds typical debt cost (5.5–6.5%). Positive leverage available for well-underwritten deals.</div>
+      </div>
+      <div class="mft-cv-card mft-cv-stan">
+        <div class="mft-cv-label">Stanislaus County</div>
+        <div class="mft-cv-rate">${cv.stanislausCapRate.toFixed(1)}%</div>
+        <div class="mft-cv-sub">Cap Rate</div>
+        <div class="mft-cv-badge mft-cv-borderline">⚠ Borderline</div>
+        <div class="mft-cv-note">Cap rate approximately equals debt cost. Deals require strong rent growth assumptions or value-add execution.</div>
+      </div>
+      <div class="mft-cv-card mft-cv-coastal">
+        <div class="mft-cv-label">Coastal California</div>
+        <div class="mft-cv-rate">${cv.coastalCACapRate.toFixed(1)}%</div>
+        <div class="mft-cv-sub">Cap Rate (avg)</div>
+        <div class="mft-cv-badge mft-cv-negative">✗ Negative Leverage</div>
+        <div class="mft-cv-note">Cap rate below debt cost. Most coastal CA multifamily deals face negative leverage — primary driver of distress.</div>
+      </div>
+      <div class="mft-cv-card mft-cv-debt">
+        <div class="mft-cv-label">Current Debt Cost</div>
+        <div class="mft-cv-rate">${cv.debtCostRange}</div>
+        <div class="mft-cv-sub">Typical Refi Rate Range</div>
+        <div class="mft-cv-badge" style="background:#555;color:#fff">Reference</div>
+        <div class="mft-cv-note">Properties underwritten at 2.5–3.5% (2021) now refinancing 200–350 bps higher. Central Valley's higher cap rates provide critical buffer.</div>
+      </div>
+    </div>`;
+
+    html += `<div class="rc-footer-note" style="margin-top:1.5rem">
+      <strong>Sources:</strong> CoStar Multifamily Analytics (pulled April 29, 2026) · Mortgage Bankers Association CREF Maturity Report (Mar 2026) ·
+      The Kaplan Group State of U.S. Business Debt Report (2026) · Multi-Housing News (Feb 2026) ·
+      Transaction data reflects 7-year CoStar history for Stanislaus and San Joaquin counties.
+      Loan maturity data is national; Central Valley exposure is estimated based on regional acquisition activity patterns.
+    </div>`;
+
+    app.innerHTML = html;
+  }
+
   function renderTab(idx) {
-    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6, renderTab7];
+    const renderers = [renderTab0, renderTab1, renderTab2, renderTab3, renderTab4, renderTab5, renderTab6, renderTab7, renderTab8];
     if (renderers[idx]) renderers[idx]();
   }
 

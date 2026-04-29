@@ -1117,3 +1117,327 @@ body {
   .rm-county-kpis { grid-template-columns: repeat(2, 1fr); }
   .rm-highlights { grid-template-columns: 1fr; }
 }
+
+/* ─── TAB 09: MULTIFAMILY TRANSACTION TRENDS ──────────────────────────────── */
+
+.mft-county-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mft-county-card {
+  border: 1px solid var(--rule);
+  padding: 1rem;
+  background: var(--bg-card);
+}
+
+.mft-county-card.mft-stan { border-top: 3px solid #B8542E; }
+.mft-county-card.mft-sj   { border-top: 3px solid #3A5A7C; }
+
+.mft-county-name {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+}
+
+.mft-county-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.mft-kpi {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mft-kl {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-family: 'Inter Tight', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.15rem;
+}
+
+.mft-kv {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mft-section-title {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.mft-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mft-chart-box {
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  padding: 0.75rem;
+}
+
+.mft-chart-title {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.mft-chart-legend {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
+  font-family: 'Inter Tight', sans-serif;
+}
+
+/* Debt maturity wall section */
+.mft-debt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mft-debt-chart {
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  padding: 0.75rem;
+}
+
+.mft-stat-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.mft-stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid #c0392b;
+  padding: 0.6rem 0.75rem;
+}
+
+.mft-stat-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #c0392b;
+  line-height: 1;
+}
+
+.mft-stat-lbl {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0.2rem 0 0.1rem;
+}
+
+.mft-stat-sub {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-family: 'Inter Tight', sans-serif;
+}
+
+/* Delinquency section */
+.mft-delinq-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.mft-delinq-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 60px 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--rule);
+}
+
+.mft-delinq-lender {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mft-delinq-bar-wrap {
+  background: var(--rule);
+  height: 8px;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.mft-delinq-bar {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+
+.mft-delinq-rate {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.mft-delinq-note {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-family: 'Inter Tight', sans-serif;
+}
+
+/* Reset risk table */
+.mft-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+.mft-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.7rem;
+}
+
+.mft-table th {
+  background: var(--bg-header);
+  color: var(--text-muted);
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 2px solid var(--rule);
+}
+
+.mft-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text-primary);
+  vertical-align: top;
+}
+
+.mft-table tr:hover td {
+  background: var(--bg-hover);
+}
+
+.mft-risk-pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 2px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.05em;
+}
+
+/* Cap rate advantage cards */
+.mft-cv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.mft-cv-card {
+  border: 1px solid var(--rule);
+  padding: 1rem;
+  background: var(--bg-card);
+  text-align: center;
+}
+
+.mft-cv-card.mft-cv-sj    { border-top: 3px solid #27ae60; }
+.mft-cv-card.mft-cv-stan  { border-top: 3px solid #e67e22; }
+.mft-cv-card.mft-cv-coastal { border-top: 3px solid #c0392b; }
+.mft-cv-card.mft-cv-debt  { border-top: 3px solid #555; }
+
+.mft-cv-label {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.mft-cv-rate {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.mft-cv-sub {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  margin: 0.2rem 0 0.6rem;
+  font-family: 'Inter Tight', sans-serif;
+}
+
+.mft-cv-badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  border-radius: 2px;
+  margin-bottom: 0.6rem;
+  letter-spacing: 0.05em;
+}
+
+.mft-cv-positive { background: #27ae60; color: #fff; }
+.mft-cv-borderline { background: #e67e22; color: #fff; }
+.mft-cv-negative { background: #c0392b; color: #fff; }
+
+.mft-cv-note {
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+  font-family: 'Inter Tight', sans-serif;
+  line-height: 1.5;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .mft-county-strip { grid-template-columns: 1fr; }
+  .mft-charts-grid  { grid-template-columns: 1fr 1fr; }
+  .mft-debt-grid    { grid-template-columns: 1fr; }
+  .mft-cv-grid      { grid-template-columns: 1fr 1fr; }
+  .mft-county-kpis  { grid-template-columns: repeat(3, 1fr); }
+  .mft-delinq-row   { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .mft-charts-grid  { grid-template-columns: 1fr; }
+  .mft-cv-grid      { grid-template-columns: 1fr; }
+  .mft-county-kpis  { grid-template-columns: repeat(2, 1fr); }
+}

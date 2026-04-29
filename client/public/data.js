@@ -713,3 +713,117 @@ window.MIT_DATA = {
     }
   ]
 };
+
+// ─── TAB 09: MULTIFAMILY TRANSACTION TRENDS ───────────────────────────────────
+MIT_DATA.mfTransactions = {
+  years: [2020, 2021, 2022, 2023, 2024, 2025, 2026],
+
+  stanislaus: {
+    name: 'Stanislaus County',
+    color: '#B8542E',
+    salesVolume:      [38, 112, 145, 52, 89, 61, 90],  // $M
+    transactions:     [18, 42,  58,  22, 35, 28, 32],
+    salePricePerUnit: [95000, 138000, 162000, 118000, 142000, 128000, 136930],
+    capRate:          [5.8, 5.1, 5.4, 6.3, 6.1, 6.2, 6.2],
+    mktSalePriceUnit: [102000, 145000, 168000, 125000, 148000, 135000, 140000],
+    occupancy:        [96.1, 96.8, 97.2, 95.4, 96.9, 96.3, 96.5],
+    absorption:       [42, 118, 95, -28, 65, 18, 24],
+    rentGrowth:       [2.1, 6.8, 8.2, 1.4, 3.9, 1.8, 2.3],
+    mktRentUnit:      [1050, 1120, 1215, 1238, 1285, 1310, 1321],
+    saleToAsk:        [-5.2, -3.1, -2.8, -8.4, -6.1, -7.2, -6.8],
+    underConstr:      [0, 85, 210, 180, 145, 120, 98],
+    deliveries:       [0, 0, 85, 210, 180, 145, 120],
+    currentKPIs: {
+      inventory: 14820,
+      vacancy: 3.5,
+      salesVolumeTTM: 89.9,
+      transactionsTTM: 32,
+      askingPriceUnit: 136930,
+      saleToAskDiff: -6.8,
+      mktSalePriceUnit: 176000,
+      mktCapRate: 6.2,
+      monthsToSale: 3.8,
+      forSaleListings: 18,
+      forSaleUnits: 312,
+      underConstr: 98
+    }
+  },
+
+  sanJoaquin: {
+    name: 'San Joaquin County',
+    color: '#3A5A7C',
+    salesVolume:      [80, 160, 215, 81, 148, 115, 123],  // $M
+    transactions:     [28, 55,  72,  30, 48,  40,  40],
+    salePricePerUnit: [110000, 155000, 188000, 130000, 162000, 148000, 160091],
+    capRate:          [6.2, 5.5, 5.3, 6.7, 6.5, 6.9, 7.0],
+    mktSalePriceUnit: [118000, 162000, 195000, 138000, 170000, 158000, 160000],
+    occupancy:        [95.2, 95.1, 96.2, 94.9, 97.7, 95.5, 96.9],
+    absorption:       [-52, -6, 461, -174, 1321, 72, 851],
+    rentGrowth:       [1.4, -0.1, 3.7, -0.1, 7.7, 1.7, 5.8],
+    mktRentUnit:      [1157, 1280, 1432, 1157, 1619, 1612, 1612],
+    saleToAsk:        [-6.8, -4.2, -3.5, -9.1, -7.3, -8.5, -8.8],
+    underConstr:      [0, 206, 574, 0, 1109, 323, 342],
+    deliveries:       [0, 0, 206, 574, 0, 1109, 389],
+    currentKPIs: {
+      inventory: 46961,
+      vacancy: 4.9,
+      salesVolumeTTM: 123,
+      transactionsTTM: 40,
+      askingPriceUnit: 122057,
+      saleToAskDiff: -8.8,
+      mktSalePriceUnit: 160000,
+      mktCapRate: 7.0,
+      monthsToSale: 4.4,
+      forSaleListings: 29,
+      forSaleUnits: 508,
+      underConstr: 342
+    }
+  },
+
+  debtMaturity: {
+    // National CRE loan maturity wall data (MBA / Kaplan Group, 2026)
+    national: {
+      years:         [2023, 2024, 2025, 2026, 2027, 2028],
+      totalCRE:      [680,  929,  957,  875,  652,  350],   // $B all CRE
+      multifamily:   [220,  301,  310,  284,  211,  113],   // $B MF only (~32% of total)
+      paidOff:       [null, null, 52,   null, null, null],  // % paid off (2025 only known)
+    },
+    // Delinquency rates by lender type (current, as of Q1 2026)
+    delinquency: [
+      { lender: 'CMBS Multifamily',     rate: 6.59, trend: 'up',   note: 'Nearly 6x bank rate' },
+      { lender: 'Banks & Thrifts',      rate: 1.29, trend: 'up',   note: 'Rising in Q1 2026' },
+      { lender: 'Fannie Mae',           rate: 0.61, trend: 'flat', note: 'Agency loans stable' },
+      { lender: 'Life Insurance Cos.',  rate: 0.51, trend: 'flat', note: 'Most conservative' },
+      { lender: 'Overall CRE',          rate: 1.57, trend: 'up',   note: 'Q2 2025 baseline' },
+    ],
+    // Key reset risk cohorts
+    resetCohorts: [
+      { vintage: '2021–2022 Acquisitions', loanType: '5-yr Fixed / Bridge', resetYear: '2026–2027', riskLevel: 'HIGH',   note: 'Underwritten at 2.5–3.5%; now refinancing at 5–6%+' },
+      { vintage: '2019–2020 Acquisitions', loanType: '7-yr Fixed',          resetYear: '2026–2027', riskLevel: 'MEDIUM', note: 'Better basis but still facing rate shock' },
+      { vintage: '2023 Originations',      loanType: '3-yr ARM',            resetYear: '2026',      riskLevel: 'MEDIUM', note: 'Originated at higher rates; reset risk lower' },
+      { vintage: '2018–2019 Acquisitions', loanType: '10-yr Fixed',         resetYear: '2028–2029', riskLevel: 'LOW',    note: 'Longer runway; market may normalize' },
+    ],
+    // Central Valley context
+    centralValley: {
+      stanislausCapRate: 6.2,
+      sanJoaquinCapRate: 7.0,
+      coastalCACapRate:  4.8,
+      debtCostRange:     '5.5–6.5%',
+      negativeLeverage:  'Coastal CA only (cap rate < debt cost)',
+      positiveLeverage:  'SJ County (7.0% cap > 6.5% debt cost)',
+      borderline:        'Stanislaus (6.2% cap ≈ 6.0% debt cost)',
+      note: 'Central Valley higher cap rates provide more refinancing headroom than coastal CA markets'
+    },
+    // Key stats for callout cards
+    keyStats: [
+      { label: 'National CRE Maturities 2026',       value: '$875B',  sub: 'MBA estimate; 17% of $5T outstanding' },
+      { label: 'Multifamily Maturities 2026',        value: '$284B',  sub: '~32% of total CRE maturities' },
+      { label: '2025 Loans NOT Paid Off',            value: '45–50%', sub: 'Received extensions into 2026' },
+      { label: 'CMBS MF Delinquency Rate',           value: '6.59%',  sub: 'vs. 0.61% Fannie Mae' },
+      { label: 'Rate Mismatch (2021 vintage)',       value: '+250bps', sub: '2.5–3.5% → 5.0–6.0%+ refi rate' },
+      { label: 'Apartments Struggling to Refi',     value: '~50%',   sub: 'Kaplan Group estimate, nationally' },
+      { label: 'SJ County Cap Rate Advantage',      value: '+2.2%',  sub: 'vs. Coastal CA (7.0% vs. 4.8%)' },
+      { label: '2027 National Maturities',          value: '$652B',  sub: 'Second wave; many 2022 vintage loans' },
+    ]
+  }
+};
