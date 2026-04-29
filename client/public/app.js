@@ -183,8 +183,10 @@
     }
     const spColor = colorClass === 'stan' ? 'var(--stan)' : 'var(--sj)';
 
-    function metric(label, value, deltaStr, dir, arr) {
-      return `<div class="lmh-metric">
+    function metric(label, value, deltaStr, dir, arr, tip) {
+      const tipAttr = tip ? ` data-tip="${esc(tip)}"` : '';
+      const tipClass = tip ? ' lmh-metric-tip' : '';
+      return `<div class="lmh-metric${tipClass}"${tipAttr}>
         <div class="lmh-metric-label" title="${label}">${label}</div>
         <div class="lmh-metric-value">${value}</div>
         ${arr ? sparkline(arr, spColor) : ''}
@@ -287,31 +289,43 @@
       <div class="lmh-market-summary">${summaryText}</div>
       <div class="lmh-row-label">Pricing &amp; Supply</div>
       <div class="lmh-metrics">
-        ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir, data.medianPrice)}
+        ${metric('Median Sale Price', '$' + mp.toLocaleString() + 'K', mpDiffFmt + ' MoM', mpDir, data.medianPrice,
+          `Median Sale Price — the midpoint price of all closed sales this month.\nCurrent: $${mp}K | Prior month: $${mpPrev}K | MoM: ${mpDiff >= 0 ? '+' : ''}$${mpDiff}K\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir, data.medianListPrice)}
+        ${metric('Median List Price', '$' + mlp.toLocaleString() + 'K', mlpDiffFmt + ' MoM', mlpDir, data.medianListPrice,
+          `Median List Price — the midpoint asking price of active listings this month.\nCurrent: $${mlp}K | Prior month: $${mlpPrev}K | MoM: ${mlpDiff >= 0 ? '+' : ''}$${mlpDiff}K\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Sale vs List', spreadLabel, '', spreadDir, null)}
+        ${metric('Sale vs List', spreadLabel, '', spreadDir, null,
+          `Sale-to-List Spread — how far the median sale price is above or below the median list price.\nMedian Sale: $${mp}K | Median List: $${mlp}K | Spread: ${spreadLabel}\nPositive = homes selling above asking (seller advantage). Negative = below asking (buyer leverage).\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir, data.activeInv)}
+        ${metric('Active Inventory', inv.toLocaleString(), invDiffFmt + ' MoM', invDir, data.activeInv,
+          `Active Inventory — total homes listed for sale at month end.\nCurrent: ${inv} units | Prior month: ${invPrev} units | MoM: ${invDiff >= 0 ? '+' : ''}${invDiff} units\nLower inventory = tighter supply = upward price pressure.\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Months of Supply', mos + ' mo', mosDiffFmt + ' MoM', mosDir, data.monthsSupply)}
+        ${metric('Months of Supply', mos + ' mo', mosDiffFmt + ' MoM', mosDir, data.monthsSupply,
+          `Months of Supply — how long it would take to sell all active listings at the current sales pace.\nCurrent: ${mos} mo | Prior month: ${mosPrev} mo | MoM: ${mosDiff >= 0 ? '+' : ''}${mosDiff} mo\nThreshold: <3 mo = Seller's Market | 3–6 mo = Balanced | >6 mo = Buyer's Market\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Days on Market', dom + ' d', domDiffFmt + ' MoM', domDir, data.dom)}
+        ${metric('Days on Market', dom + ' d', domDiffFmt + ' MoM', domDir, data.dom,
+          `Median Days on Market (CDOM) — median number of days from list date to accepted offer.\nCurrent: ${dom} d | Prior month: ${domPrev} d | MoM: ${domDiff >= 0 ? '+' : ''}${domDiff} d\nLower DOM = faster-moving market. Threshold: <20 d = very hot | 20–45 d = normal | >45 d = slow.\nSource: Redfin Data Center`)}
       </div>
       <div class="lmh-row-label">Transaction Activity &amp; Sentiment</div>
       <div class="lmh-metrics">
-        ${metric('Closed Sales', closed.toLocaleString(), closedDiffFmt + ' MoM', closedDir, data.closedSales)}
+        ${metric('Closed Sales', closed.toLocaleString(), closedDiffFmt + ' MoM', closedDir, data.closedSales,
+          `Closed Sales — number of homes that completed escrow this month.\nCurrent: ${closed} | Prior month: ${closedPrev} | MoM: ${closedDiff >= 0 ? '+' : ''}${closedDiff} units\nRising closed sales = stronger buyer demand.\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Pending Sales', pending.toLocaleString(), pendingDiffFmt + ' MoM', pendingDir, data.pendingSales)}
+        ${metric('Pending Sales', pending.toLocaleString(), pendingDiffFmt + ' MoM', pendingDir, data.pendingSales,
+          `Pending Sales — homes under contract (accepted offer, not yet closed). A leading indicator of future closed sales.\nCurrent: ${pending} | Prior month: ${pendingPrev} | MoM: ${pendingDiff >= 0 ? '+' : ''}${pendingDiff} units\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir, data.newListings)}
+        ${metric('New Listings', newList.toLocaleString(), newListDiffFmt + ' MoM', newListDir, data.newListings,
+          `New Listings — homes newly listed for sale this month.\nCurrent: ${newList} | Prior month: ${newListPrev} | MoM: ${newListDiff >= 0 ? '+' : ''}${newListDiff} units\nSurge in new listings can signal seller urgency or seasonal activity.\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Sale/List Ratio', lsr + '%', lsrDiffFmt + ' MoM', lsrDir, data.listSale)}
+        ${metric('Sale/List Ratio', lsr + '%', lsrDiffFmt + ' MoM', lsrDir, data.listSale,
+          `Sale-to-List Ratio — average sale price as a % of the original list price across all closed sales.\nCurrent: ${lsr}% | Prior month: ${lsrPrev}% | MoM: ${lsrDiff >= 0 ? '+' : ''}${lsrDiff}pp\n100% = sold at exactly list price. >100% = overbid. <100% = discount.\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Price Drops %', pdrop + '%', pdropDiffFmt, pdropDir, data.priceDrop)}
+        ${metric('Price Drops %', pdrop + '%', pdropDiffFmt, pdropDir, data.priceDrop,
+          `Price Drop Rate — % of active listings that reduced their asking price this month.\nCurrent: ${pdrop}% | Prior month: ${pdropPrev}% | MoM: ${pdropDiff >= 0 ? '+' : ''}${pdropDiff}pp\nThreshold: >30% = notable seller concessions. Rising rate = softening demand.\nSource: Redfin Data Center`)}
         ${divider()}
-        ${metric('Sold > List %', sal + '%', salDiffFmt, salDir, data.soldAboveList)}
+        ${metric('Sold > List %', sal + '%', salDiffFmt, salDir, data.soldAboveList,
+          `Sold Above List % — share of closed sales where the final price exceeded the list price.\nCurrent: ${sal}% | Prior month: ${salPrev}% | MoM: ${salDiff >= 0 ? '+' : ''}${salDiff}pp\nThreshold: >40% = strong seller demand / competitive bidding.\nSource: Redfin Data Center`)}
       </div>
     </div>`;
   }
@@ -2926,26 +2940,32 @@
   // because it uses event delegation rather than per-element listeners.
   (function initTouchTooltips() {
     let activeTip = null;
+    let activeClass = null;
 
     function clearActive() {
-      if (activeTip) {
-        activeTip.classList.remove('lmh-tip--active');
+      if (activeTip && activeClass) {
+        activeTip.classList.remove(activeClass);
         activeTip = null;
+        activeClass = null;
       }
     }
 
     document.addEventListener('touchstart', function (e) {
-      const tip = e.target.closest('.lmh-tip');
+      // Match both narrative phrase spans and metric card divs
+      const tip = e.target.closest('.lmh-tip') || e.target.closest('.lmh-metric-tip');
       if (tip) {
-        // Tapped on a tooltip span
         e.preventDefault(); // prevent ghost click + scroll-jank
+        const cls = tip.classList.contains('lmh-metric-tip')
+          ? 'lmh-metric-tip--active'
+          : 'lmh-tip--active';
         if (activeTip === tip) {
-          // Second tap on same span — dismiss
+          // Second tap on same element — dismiss
           clearActive();
         } else {
           clearActive();
-          tip.classList.add('lmh-tip--active');
+          tip.classList.add(cls);
           activeTip = tip;
+          activeClass = cls;
         }
       } else {
         // Tapped outside — dismiss

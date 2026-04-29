@@ -2255,6 +2255,94 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
     padding: 8px 10px;
   }
 }
+/* ── Tab 01 KPI bar — Metric card tooltips ────────────────── */
+/* .lmh-metric-tip: metric card with a data-tip attribute shows a tooltip on hover/tap */
+.lmh-metric-tip {
+  position: relative;
+  cursor: help;
+}
+/* Subtle dotted underline on the value to hint interactivity */
+.lmh-metric-tip .lmh-metric-value {
+  text-decoration: underline dotted rgba(255,255,255,0.25);
+  text-underline-offset: 3px;
+}
+/* Tooltip bubble — appears above the card */
+.lmh-metric-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  max-width: 300px;
+  width: max-content;
+  background: #1E1E24;
+  color: #E4E4E7;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  padding: 9px 12px;
+  border-radius: 4px;
+  border: 1px solid #3F3F46;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  white-space: pre-line;  /* honour \n line breaks in the tip string */
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  z-index: 9999;
+}
+/* Caret arrow */
+.lmh-metric-tip::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #3F3F46;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  z-index: 9999;
+}
+.lmh-metric-tip:hover::after,
+.lmh-metric-tip:hover::before,
+.lmh-metric-tip--active::after,
+.lmh-metric-tip--active::before {
+  opacity: 1;
+  visibility: visible;
+}
+/* Keep tooltip inside the panel on leftmost and rightmost cards */
+.lmh-metrics > .lmh-metric-tip:first-child::after {
+  left: 0;
+  transform: none;
+}
+.lmh-metrics > .lmh-metric-tip:last-child::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+/* Touch overrides */
+@media (pointer: coarse) {
+  .lmh-metric-tip .lmh-metric-value {
+    text-decoration-thickness: 1.5px;
+  }
+  .lmh-metric-tip--active {
+    outline: 2px solid rgba(255,255,255,0.3);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .lmh-metric-tip::after {
+    font-size: 0.71rem;
+    padding: 10px 14px;
+    max-width: 260px;
+  }
+}
+
 /* ── Tab 01 KPI bar — Market Trend arrow ───────────────────── */
 .lmh-trend-arrow {
   font-family: var(--font-mono);
