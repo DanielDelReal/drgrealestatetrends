@@ -68,6 +68,66 @@
       </div>`;
   }
 
+  // New 4-metric county KPI panel for Tab 01 top bar
+  function countyKpiPanel(countyName, colorClass, data) {
+    const mp = last(data.medianPrice);
+    const mpPrev = prev(data.medianPrice);
+    const mpDiff = mp - mpPrev;
+    const mpDir = mpDiff > 0 ? 'up' : mpDiff < 0 ? 'down' : 'flat';
+    const mpSym = mpDiff > 0 ? '▲' : mpDiff < 0 ? '▼' : '—';
+    const mpDiffFmt = `${mpSym} $${Math.abs(mpDiff).toLocaleString()}K`;
+
+    const inv = last(data.activeInv);
+    const invPrev = prev(data.activeInv);
+    const invDiff = inv - invPrev;
+    const invDir = invDiff > 0 ? 'up' : invDiff < 0 ? 'down' : 'flat';
+    const invSym = invDiff > 0 ? '▲' : invDiff < 0 ? '▼' : '—';
+    const invDiffFmt = `${invSym} ${Math.abs(invDiff)} units`;
+
+    const mos = last(data.monthsSupply);
+    const mosPrev = prev(data.monthsSupply);
+    const mosDiff = (mos - mosPrev).toFixed(1);
+    const mosDir = mosDiff > 0 ? 'up' : mosDiff < 0 ? 'down' : 'flat';
+    const mosSym = mosDiff > 0 ? '▲' : mosDiff < 0 ? '▼' : '—';
+    const mosDiffFmt = `${mosSym} ${Math.abs(mosDiff)} mo`;
+
+    const dom = last(data.dom);
+    const domPrev = prev(data.dom);
+    const domDiff = dom - domPrev;
+    const domDir = domDiff > 0 ? 'up' : domDiff < 0 ? 'down' : 'flat';
+    const domSym = domDiff > 0 ? '▲' : domDiff < 0 ? '▼' : '—';
+    const domDiffFmt = `${domSym} ${Math.abs(domDiff)} d`;
+
+    return `<div class="lmh-county-panel ${colorClass}">
+      <div class="lmh-county-label">${countyName}</div>
+      <div class="lmh-metrics">
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Median Price</div>
+          <div class="lmh-metric-value">$${mp.toLocaleString()}K</div>
+          <div class="lmh-metric-delta ${mpDir}">${mpDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Active Inventory</div>
+          <div class="lmh-metric-value">${inv.toLocaleString()}</div>
+          <div class="lmh-metric-delta ${invDir}">${invDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Months of Supply</div>
+          <div class="lmh-metric-value">${mos} mo</div>
+          <div class="lmh-metric-delta ${mosDir}">${mosDiffFmt} MoM</div>
+        </div>
+        <div class="lmh-metric-divider"></div>
+        <div class="lmh-metric">
+          <div class="lmh-metric-label">Days on Market</div>
+          <div class="lmh-metric-value">${dom} d</div>
+          <div class="lmh-metric-delta ${domDir}">${domDiffFmt} MoM</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function sectionHeader(num, title, meta) {
     return `<div class="section-header">
       <span class="section-num">${num}</span>
@@ -97,14 +157,10 @@
 
     let html = sectionHeader('01', 'Local Market Health', 'Jan 2025 – Mar 2026 · Stanislaus &amp; San Joaquin Counties');
 
-    // KPI Strip
-    html += `<div class="kpi-strip">
-      ${kpiCard('Active Inventory', last(s.activeInv), 'K', s.activeInv, 'stan', 'Stanislaus')}
-      ${kpiCard('Active Inventory', last(j.activeInv), 'K', j.activeInv, 'sj', 'San Joaquin')}
-      ${kpiCard('Closed Sales', last(s.closedSales), 'K', s.closedSales, 'stan', 'Stanislaus')}
-      ${kpiCard('Closed Sales', last(j.closedSales), 'K', j.closedSales, 'sj', 'San Joaquin')}
-      ${kpiCard('Median Price', last(s.medianPrice), '$K', s.medianPrice, 'stan', 'Stanislaus')}
-      ${kpiCard('Median Price', last(j.medianPrice), '$K', j.medianPrice, 'sj', 'San Joaquin')}
+    // KPI Bar — 4 metrics per county side by side
+    html += `<div class="lmh-kpi-bar">
+      ${countyKpiPanel('Stanislaus County', 'stan', s)}
+      ${countyKpiPanel('San Joaquin County', 'sj', j)}
     </div>`;
 
     // Chart Grid 2x3
