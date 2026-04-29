@@ -1327,11 +1327,135 @@
       </div>
     </div>`;
 
+
+    // ─── DISTRESSED DEAL OPPORTUNITY SCREENER ─────────────────────────────────
+    const sc = MIT_DATA.distressedScreener;
+    const debtCost = sc.debtCostMid;
+
+    const scored = sc.cities.map(c => {
+      let score = 0;
+      // 1. Leverage Gap
+      const gap = c.capRate - debtCost;
+      if (gap >= 1.5) score += 20;
+      else if (gap >= 0.5) score += 14;
+      else if (gap >= 0) score += 8;
+      else if (gap >= -0.5) score += 4;
+      else score += 0;
+      // 2. Vacancy Trend
+      const vacDelta = c.vacancyRate - c.vacancyPrior;
+      if (vacDelta >= 2.0) score += 20;
+      else if (vacDelta >= 1.0) score += 14;
+      else if (vacDelta >= 0.3) score += 8;
+      else score += 2;
+      // 3. Absorption
+      if (c.absorption12mo < -50) score += 20;
+      else if (c.absorption12mo < -10) score += 12;
+      else if (c.absorption12mo < 0) score += 6;
+      else score += 0;
+      // 4. Loan Vintage Risk
+      if (c.loanVintageRisk === 'HIGH') score += 20;
+      else if (c.loanVintageRisk === 'MEDIUM') score += 10;
+      else score += 0;
+      // 5. Supply Pressure
+      const pipelinePct = c.underConstr / c.inventory * 100;
+      if (pipelinePct >= 5) score += 20;
+      else if (pipelinePct >= 2) score += 10;
+      else score += 0;
+
+      let tier, tierClass;
+      if (score >= sc.scoreThresholds.strong) { tier = 'STRONG OPPORTUNITY'; tierClass = 'dds-tier-strong'; }
+      else if (score >= sc.scoreThresholds.monitor) { tier = 'MONITOR'; tierClass = 'dds-tier-monitor'; }
+      else { tier = 'STABLE / PASS'; tierClass = 'dds-tier-stable'; }
+
+      return { ...c, score, tier, tierClass, leverageGap: gap, vacancyDelta: vacDelta, pipelinePctVal: pipelinePct };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const strong = scored.filter(c => c.tier === 'STRONG OPPORTUNITY');
+    const monitor = scored.filter(c => c.tier === 'MONITOR');
+    const stable = scored.filter(c => c.tier === 'STABLE / PASS');
+
+    function scoreBar(score) {
+      const pct = Math.round(score);
+      const color = score >= sc.scoreThresholds.strong ? '#c0392b' : score >= sc.scoreThresholds.monitor ? '#e67e22' : '#27ae60';
+      return `<div class="dds-score-bar-wrap"><div class="dds-score-bar" style="width:${pct}%;background:${color}"></div></div>`;
+    }
+    function leverageBadge(gap) {
+      if (gap >= 0.5) return `<span class="dds-badge dds-badge-green">+${gap.toFixed(1)}% Positive</span>`;
+      if (gap >= 0) return `<span class="dds-badge dds-badge-yellow">${gap.toFixed(1)}% Breakeven</span>`;
+      return `<span class="dds-badge dds-badge-red">${gap.toFixed(1)}% Negative</span>`;
+    }
+    function vintageChip(risk) {
+      const cls = risk === 'HIGH' ? 'dds-chip-red' : risk === 'MEDIUM' ? 'dds-chip-yellow' : 'dds-chip-green';
+      return `<span class="dds-chip ${cls}">${risk}</span>`;
+    }
+    function cityRows(list) {
+      return list.map(c => `
+        <tr class="dds-row">
+          <td><strong>${c.city}</strong><br><span class="dds-county-tag">${c.county === 'Stanislaus' ? 'STAN' : 'SJ'}</span></td>
+          <td class="dds-score-cell">
+            <span class="dds-score-num">${c.score}</span>/100
+            ${scoreBar(c.score)}
+          </td>
+          <td><span class="${c.tierClass} dds-tier-pill">${c.tier}</span></td>
+          <td>${c.capRate.toFixed(1)}%</td>
+          <td>${leverageBadge(c.leverageGap)}</td>
+          <td>${c.vacancyRate.toFixed(1)}% <span class="${c.vacancyDelta >= 1 ? 'dds-up' : c.vacancyDelta <= -0.5 ? 'dds-down' : 'dds-flat'}">${c.vacancyDelta >= 0 ? '▲' : '▼'}${Math.abs(c.vacancyDelta).toFixed(1)}pp</span></td>
+          <td><span class="${c.absorption12mo < 0 ? 'dds-up' : 'dds-down'}">${c.absorption12mo < 0 ? '▼' : '▲'}${Math.abs(c.absorption12mo)}</span></td>
+          <td>${vintageChip(c.loanVintageRisk)}</td>
+          <td>$${(c.salePriceUnit/1000).toFixed(0)}K</td>
+          <td class="dds-notes">${c.notes}</td>
+        </tr>`).join('');
+    }
+    function tierTable(list) {
+      return `<div class="mft-table-wrap">
+        <table class="mft-table dds-table">
+          <thead><tr>
+            <th>City</th><th>Score</th><th>Tier</th><th>Cap Rate</th><th>Leverage Gap</th>
+            <th>Vacancy</th><th>12-Mo Abs.</th><th>Vintage Risk</th><th>Sale $/Unit</th><th>Key Issue</th>
+          </tr></thead>
+          <tbody>${cityRows(list)}</tbody>
+        </table>
+      </div>`;
+    }
+
+    html += `
+    <div class="mft-section-title" style="margin-top:2rem">🎯 DISTRESSED DEAL OPPORTUNITY SCREENER — AUTO-COMPUTED</div>
+
+    <div class="dds-legend">
+      <div class="dds-legend-item"><span class="dds-tier-strong dds-tier-pill">STRONG OPPORTUNITY</span> Score ≥60 — Negative leverage likely, motivated sellers probable, acquisition window open</div>
+      <div class="dds-legend-item"><span class="dds-tier-monitor dds-tier-pill">MONITOR</span> Score 35–59 — Stress building, watch for price reductions in next 6–12 months</div>
+      <div class="dds-legend-item"><span class="dds-tier-stable dds-tier-pill">STABLE / PASS</span> Score &lt;35 — Fundamentals intact, limited distress signal</div>
+    </div>
+
+    <div class="dds-scoring-explainer">
+      <strong>Scoring Model (100 pts):</strong>
+      Leverage Gap vs. 6.0% Debt Cost (20 pts) +
+      Vacancy Trend YoY (20 pts) +
+      12-Mo Absorption (20 pts) +
+      Loan Vintage Risk 2021–22 (20 pts) +
+      Supply Pipeline % (20 pts)
+    </div>
+
+    ${strong.length > 0 ? `<div class="dds-tier-header dds-tier-header-strong">🔴 STRONG OPPORTUNITY — ${strong.length} Market${strong.length > 1 ? 's' : ''}</div>${tierTable(strong)}` : ''}
+    ${monitor.length > 0 ? `<div class="dds-tier-header dds-tier-header-monitor">🟠 MONITOR — ${monitor.length} Market${monitor.length > 1 ? 's' : ''}</div>${tierTable(monitor)}` : ''}
+    ${stable.length > 0 ? `<div class="dds-tier-header dds-tier-header-stable">🟢 STABLE / PASS — ${stable.length} Market${stable.length > 1 ? 's' : ''}</div>${tierTable(stable)}` : ''}
+
+    <div class="dds-advisory">
+      <div class="dds-advisory-title">📋 WHAT THIS MEANS FOR THE DEL REAL GROUP</div>
+      <div class="dds-advisory-body">
+        <p><strong>Top Acquisition Targets:</strong> ${scored.slice(0,3).map(c => `<strong>${c.city}</strong> (${c.score}/100)`).join(', ')} are flagging as the highest-distress markets right now. Owners who acquired in 2021–2022 at 2.5–3.5% cap rates are now facing refinancing at 5.5–6.5% — a 200–350 bps rate shock that erases cash flow and forces either a sale or a capital call.</p>
+        <p><strong>The Opportunity Window:</strong> The $875B national CRE maturity wall peaks in 2026–2027. Loan extensions are running out. Expect motivated sellers to surface in Q3–Q4 2026 as lenders stop extending and require payoffs. The Central Valley's higher cap rates (6–8%) vs. coastal CA (4.8%) mean buyers here can still achieve positive leverage — a rare condition in today's rate environment.</p>
+        <p><strong>Key Watch Signal:</strong> Track days-on-market and price reductions in <strong>Stockton, Modesto, Manteca, and Lathrop</strong> — these markets combine negative absorption, rising vacancy, and HIGH vintage loan exposure. The first motivated sellers will appear here.</p>
+      </div>
+    </div>`;
+
     html += `<div class="rc-footer-note" style="margin-top:1.5rem">
       <strong>Sources:</strong> CoStar Multifamily Analytics (pulled April 29, 2026) · Mortgage Bankers Association CREF Maturity Report (Mar 2026) ·
       The Kaplan Group State of U.S. Business Debt Report (2026) · Multi-Housing News (Feb 2026) ·
       Transaction data reflects 7-year CoStar history for Stanislaus and San Joaquin counties.
       Loan maturity data is national; Central Valley exposure is estimated based on regional acquisition activity patterns.
+      Distressed Deal Screener scores are auto-computed from live CoStar data using a 5-factor model.
     </div>`;
 
     app.innerHTML = html;

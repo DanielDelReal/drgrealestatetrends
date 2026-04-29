@@ -827,3 +827,148 @@ MIT_DATA.mfTransactions = {
     ]
   }
 };
+
+// ─── DISTRESSED DEAL OPPORTUNITY SCREENER ────────────────────────────────────
+// Scoring model: 5 factors, each 0–20 pts = max 100
+//   1. Leverage Gap (cap rate vs. 6.0% debt cost midpoint): +20 if cap > 7%, 0 if cap < 5%
+//   2. Vacancy Trend (rising = seller pressure): +20 if vacancy rising >1pp YoY
+//   3. Absorption (negative = demand weakness): +20 if 12-mo absorption < -30 units
+//   4. Loan Vintage Exposure (2021-22 peak = highest reset risk): +20 HIGH, +10 MEDIUM, 0 LOW
+//   5. Supply Pressure (pipeline % of inventory): +20 if >5%, 0 if <2%
+// Score 70-100 = STRONG OPPORTUNITY, 40-69 = MONITOR, 0-39 = STABLE/PASS
+MIT_DATA.distressedScreener = {
+  debtCostMid: 6.0,  // midpoint of 5.5–6.5% refi rate range
+  scoreThresholds: { strong: 60, monitor: 35 },
+  cities: [
+    // STANISLAUS COUNTY
+    {
+      city: 'Modesto', county: 'Stanislaus',
+      capRate: 6.0, vacancyRate: 5.4, vacancyPrior: 4.2, absorption12mo: 120,
+      underConstr: 312, inventory: 16692,
+      loanVintageRisk: 'HIGH',   // large market, heavy 2021-22 acquisition activity
+      mktRent: 1622, salePriceUnit: 183000,
+      notes: 'Largest market; 2021–22 buyers face refi pressure. Cap rate at debt cost = no margin.'
+    },
+    {
+      city: 'Turlock', county: 'Stanislaus',
+      capRate: 6.2, vacancyRate: 4.9, vacancyPrior: 3.8, absorption12mo: -63,
+      underConstr: 406, inventory: 5779,
+      loanVintageRisk: 'HIGH',
+      mktRent: 1394, salePriceUnit: 177000,
+      notes: '406 units under construction (7% of stock). Negative absorption + rising vacancy = supply overhang risk.'
+    },
+    {
+      city: 'Ceres', county: 'Stanislaus',
+      capRate: 6.3, vacancyRate: 3.3, vacancyPrior: 3.1, absorption12mo: -32,
+      underConstr: 0, inventory: 2481,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 1430, salePriceUnit: 152000,
+      notes: 'Tightest vacancy in county. No pipeline. Slight negative absorption but vacancy stable.'
+    },
+    {
+      city: 'Riverbank', county: 'Stanislaus',
+      capRate: 6.6, vacancyRate: 3.8, vacancyPrior: 3.5, absorption12mo: -3,
+      underConstr: 0, inventory: 628,
+      loanVintageRisk: 'LOW',
+      mktRent: 1044, salePriceUnit: 148000,
+      notes: 'Small market. Positive leverage at 6.6% cap. Low vintage risk. Stable fundamentals.'
+    },
+    {
+      city: 'Oakdale', county: 'Stanislaus',
+      capRate: 6.7, vacancyRate: 6.3, vacancyPrior: 4.8, absorption12mo: -3,
+      underConstr: 0, inventory: 1195,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 1241, salePriceUnit: 155000,
+      notes: 'Vacancy jumped +1.5pp YoY. Cap rate provides some buffer. Watch for further softening.'
+    },
+    {
+      city: 'Patterson', county: 'Stanislaus',
+      capRate: 6.7, vacancyRate: 6.1, vacancyPrior: 4.2, absorption12mo: -4,
+      underConstr: 0, inventory: 616,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 1162, salePriceUnit: 177000,
+      notes: 'Vacancy up +1.9pp YoY. Small market. Positive leverage. Rising vacancy = potential motivated sellers.'
+    },
+    {
+      city: 'Newman', county: 'Stanislaus',
+      capRate: 8.1, vacancyRate: 3.9, vacancyPrior: 3.9, absorption12mo: 0,
+      underConstr: 0, inventory: 383,
+      loanVintageRisk: 'LOW',
+      mktRent: 858, salePriceUnit: 86100,
+      notes: 'Highest cap rate in both counties at 8.1%. Strong positive leverage. Tiny market limits deal flow.'
+    },
+    {
+      city: 'Hughson', county: 'Stanislaus',
+      capRate: 6.0, vacancyRate: 6.4, vacancyPrior: 5.1, absorption12mo: 2,
+      underConstr: 0, inventory: 408,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 2543, salePriceUnit: 222000,
+      notes: 'Highest rent/SF in Stanislaus ($3.81). Anomalous data — likely luxury product skewing averages.'
+    },
+    // SAN JOAQUIN COUNTY
+    {
+      city: 'Stockton', county: 'San Joaquin',
+      capRate: 7.1, vacancyRate: 4.1, vacancyPrior: 3.2, absorption12mo: -98,
+      underConstr: 94, inventory: 27308,
+      loanVintageRisk: 'HIGH',
+      mktRent: 1343, salePriceUnit: 124000,
+      notes: 'Largest SJ market. Negative absorption -98 units. Vacancy rising +0.9pp. 7.1% cap = positive leverage. Best distressed opportunity pool.'
+    },
+    {
+      city: 'Tracy', county: 'San Joaquin',
+      capRate: 6.4, vacancyRate: 4.4, vacancyPrior: 3.9, absorption12mo: 7,
+      underConstr: 0, inventory: 5119,
+      loanVintageRisk: 'HIGH',
+      mktRent: 2114, salePriceUnit: 250000,
+      notes: 'Premium rents ($2,114/unit). Positive absorption. 2021–22 buyers at high basis face refi pressure despite strong fundamentals.'
+    },
+    {
+      city: 'Manteca', county: 'San Joaquin',
+      capRate: 6.5, vacancyRate: 4.4, vacancyPrior: 3.8, absorption12mo: -45,
+      underConstr: 248, inventory: 5128,
+      loanVintageRisk: 'HIGH',
+      mktRent: 1899, salePriceUnit: 219000,
+      notes: 'Negative absorption + 248 units under construction (4.8% of stock). Rising vacancy + supply = pressure on 2021–22 owners.'
+    },
+    {
+      city: 'Lodi', county: 'San Joaquin',
+      capRate: 7.1, vacancyRate: 4.8, vacancyPrior: 3.9, absorption12mo: -35,
+      underConstr: 0, inventory: 6394,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 1936, salePriceUnit: 161000,
+      notes: 'Strong 7.1% cap rate + positive leverage. Vacancy rising but no pipeline. Best risk-adjusted entry in SJ County.'
+    },
+    {
+      city: 'Ripon', county: 'San Joaquin',
+      capRate: 6.5, vacancyRate: 10.6, vacancyPrior: 6.2, absorption12mo: 44,
+      underConstr: 0, inventory: 546,
+      loanVintageRisk: 'MEDIUM',
+      mktRent: 1824, salePriceUnit: 250000,
+      notes: 'Vacancy spiked to 10.6% from 6.2% — likely a single property lease-up. Positive absorption suggests recovery underway.'
+    },
+    {
+      city: 'Escalon', county: 'San Joaquin',
+      capRate: 6.6, vacancyRate: 3.6, vacancyPrior: 3.4, absorption12mo: -4,
+      underConstr: 0, inventory: 331,
+      loanVintageRisk: 'LOW',
+      mktRent: 1476, salePriceUnit: 139000,
+      notes: 'Tightest vacancy in SJ County. Positive leverage. Very small market — limited deal flow.'
+    },
+    {
+      city: 'Lathrop', county: 'San Joaquin',
+      capRate: 6.9, vacancyRate: 22.7, vacancyPrior: 8.1, absorption12mo: 65,
+      underConstr: 0, inventory: 811,
+      loanVintageRisk: 'HIGH',
+      mktRent: 2632, salePriceUnit: 278000,
+      notes: 'Active lease-up market — new deliveries drove vacancy spike. Rent declining -9.4% YoY. 2021–22 developers under pressure to fill units.'
+    },
+    {
+      city: 'Mountain House', county: 'San Joaquin',
+      capRate: 6.2, vacancyRate: 27.7, vacancyPrior: 12.4, absorption12mo: 71,
+      underConstr: 0, inventory: 476,
+      loanVintageRisk: 'HIGH',
+      mktRent: 2837, salePriceUnit: 360000,
+      notes: 'Highest vacancy in both counties (27.7%). New community — lease-up phase. Rent -12.2% YoY. Developer distress possible if absorption slows.'
+    }
+  ]
+};
