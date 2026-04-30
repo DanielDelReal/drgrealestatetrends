@@ -620,37 +620,39 @@
       <div class="re-skeleton-charts"></div>
     </div>`;
 
+    // Fetch market data and ZHVI in parallel for faster load
     let liveData = null;
     let isLive = false;
-    try {
-      const resp = await fetch('/api/trpc/market.getLiveData?batch=1&input=%7B%7D', { credentials: 'include' });
-      if (resp.ok) {
-        const json = await resp.json();
-        const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
-        const data = raw?.json ?? raw;
-        if (data && data.months && data.months.length > 0) {
-          liveData = data;
-          isLive = true;
-        }
-      }
-    } catch (err) {
-      console.warn('[Tab01] Live data fetch failed, using static fallback:', err);
+    let zhviData = null;
+
+    const [marketResult, zhviResult] = await Promise.allSettled([
+      fetch('/api/trpc/market.getLiveData?batch=1&input=%7B%7D', { credentials: 'include' })
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (!json) return null;
+          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+          return raw?.json ?? raw;
+        }),
+      fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (!json) return null;
+          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+          return raw?.json ?? raw;
+        })
+    ]);
+
+    if (marketResult.status === 'fulfilled' && marketResult.value?.months?.length > 0) {
+      liveData = marketResult.value;
+      isLive = true;
+    } else {
+      console.warn('[Tab01] Live market data fetch failed, using static fallback');
     }
 
-    // Fetch ZHVI in parallel (non-blocking — if it fails, we just skip the chart)
-    let zhviData = null;
-    try {
-      const zhviResp = await fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' });
-      if (zhviResp.ok) {
-        const zhviJson = await zhviResp.json();
-        const zhviRaw = Array.isArray(zhviJson) ? zhviJson[0]?.result?.data : zhviJson?.result?.data;
-        const zhviParsed = zhviRaw?.json ?? zhviRaw;
-        if (zhviParsed && zhviParsed.months && zhviParsed.months.length > 0) {
-          zhviData = zhviParsed;
-        }
-      }
-    } catch (err) {
-      console.warn('[Tab01] ZHVI fetch failed, skipping chart:', err);
+    if (zhviResult.status === 'fulfilled' && zhviResult.value?.months?.length > 0) {
+      zhviData = zhviResult.value;
+    } else {
+      console.warn('[Tab01] ZHVI fetch failed, skipping chart');
     }
 
     if (liveData) {
