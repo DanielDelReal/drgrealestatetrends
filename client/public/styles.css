@@ -100,10 +100,11 @@ body {
 /* ─── TAB RAIL ──────────────────────────────────────────────────────────────── */
 .tab-rail {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;  /* keep all 9 tabs on one row — scroll horizontally if needed */
   background: #111113;
   border-top: 1px solid #2A2A2E;
   overflow-x: auto;
+  overflow-y: visible;
   scrollbar-width: thin;
   scrollbar-color: #3A3A3E #111113;
 }
