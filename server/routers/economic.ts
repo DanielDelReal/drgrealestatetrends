@@ -64,6 +64,8 @@ type EconomicData = {
   hasApiKey: boolean;
   twentyYrIsReal: boolean;
   sources: Record<string, string>;
+  fromCache: boolean;
+  cacheAgeMinutes: number | null;
 };
 
 // ─── FRED Helpers ─────────────────────────────────────────────────────────────
@@ -314,6 +316,8 @@ async function fetchLiveData(): Promise<EconomicData> {
       unemployment:  "BLS U.S. Unemployment Rate (LNS14000000)",
       caUnemployment:"BLS California Unemployment Rate (LASST060000000000003)",
     },
+    fromCache: false,
+    cacheAgeMinutes: 0,
   };
 }
 
@@ -331,7 +335,8 @@ export const economicRouter = router({
 
     // Return fresh cache immediately
     if (cached && now - cached.fetchedAt.getTime() < CACHE_TTL_MS) {
-      return cached.data;
+      const ageMs = now - cached.fetchedAt.getTime();
+      return { ...cached.data, fromCache: true, cacheAgeMinutes: Math.floor(ageMs / 60_000) };
     }
 
     // Cache is stale or missing — try live fetch
@@ -341,23 +346,25 @@ export const economicRouter = router({
       // Only write to cache if we got meaningful data (at least mortgage rates)
       if (fresh.thirtyYr.length > 0) {
         await writeCache(fresh);
-        return fresh;
+        return { ...fresh, fromCache: false, cacheAgeMinutes: 0 };
       }
 
       // Live fetch returned empty — fall back to stale cache if available
       if (cached) {
         console.warn("[economic] live fetch returned empty data, serving stale cache");
-        return cached.data;
+        const ageMs = now - cached.fetchedAt.getTime();
+        return { ...cached.data, fromCache: true, cacheAgeMinutes: Math.floor(ageMs / 60_000) };
       }
 
-      return fresh; // Return empty data (will show undefined in UI, but won't crash)
+      return { ...fresh, fromCache: false, cacheAgeMinutes: null }; // Return empty data (will show undefined in UI, but won't crash)
     } catch (err) {
       console.error("[economic] live fetch threw:", err);
 
       // Return stale cache on error rather than crashing
       if (cached) {
         console.warn("[economic] serving stale cache due to fetch error");
-        return cached.data;
+        const ageMs = now - cached.fetchedAt.getTime();
+        return { ...cached.data, fromCache: true, cacheAgeMinutes: Math.floor(ageMs / 60_000) };
       }
 
       // No cache at all — return safe empty structure
@@ -369,6 +376,8 @@ export const economicRouter = router({
         hasApiKey: Boolean(ENV.fredApiKey),
         twentyYrIsReal: false,
         sources: {},
+        fromCache: false,
+        cacheAgeMinutes: null,
       };
     }
   }),

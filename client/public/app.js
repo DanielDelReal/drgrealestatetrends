@@ -811,18 +811,38 @@
 
   // ─── TAB 3: RATE & ECONOMIC ENVIRONMENT ─────────────────────────────────────
   // Renders the tab with the given economic data object (either live or static fallback)
-  function renderTab2WithData(e, m, isLive, lastUpdated) {
+  function renderTab2WithData(e, m, isLive, lastUpdated, fromCache, cacheAgeMinutes) {
     const liveTag = isLive
       ? `<span class="live-badge">&#9679; LIVE</span>`
       : `<span class="live-badge static">&#9679; STATIC</span>`;
 
-    const updatedStr = lastUpdated
-      ? new Date(lastUpdated).toLocaleString('en-US', { month:'short', day:'numeric', year:'numeric', hour:'2-digit', minute:'2-digit' })
-      : '';
+    // Build the "last updated" badge
+    let updatedBadge = '';
+    if (lastUpdated) {
+      const d = new Date(lastUpdated);
+      const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const tzAbbr = d.toLocaleTimeString('en-US', { timeZoneName: 'short' }).split(' ').pop();
+      let ageLabel = '';
+      if (cacheAgeMinutes !== null && cacheAgeMinutes !== undefined) {
+        if (cacheAgeMinutes < 60) {
+          ageLabel = `${cacheAgeMinutes}m ago`;
+        } else {
+          const h = Math.floor(cacheAgeMinutes / 60);
+          const min = cacheAgeMinutes % 60;
+          ageLabel = min > 0 ? `${h}h ${min}m ago` : `${h}h ago`;
+        }
+      }
+      const sourceLabel = fromCache ? 'CACHED' : 'LIVE';
+      const badgeClass = fromCache ? 're-ts-badge cached' : 're-ts-badge live';
+      const icon = fromCache ? '&#128190;' : '&#9679;';
+      updatedBadge = `<span class="${badgeClass}" title="Data fetched: ${dateStr} at ${timeStr} ${tzAbbr}${fromCache ? ` (served from cache${ageLabel ? ', ' + ageLabel : ''})` : ' (fresh from API)'}">${icon} ${sourceLabel} &middot; ${dateStr} ${timeStr}${ageLabel ? ` &middot; ${ageLabel}` : ''}</span>`;
+    }
+
     let html = `<div class="section-header">
       <span class="section-num">03</span>
       <span class="section-title">Rate &amp; Economic Environment</span>
-      <span class="section-meta">Mortgage Rates &middot; Fed Policy &middot; Jobs &middot; CPI ${liveTag}${updatedStr ? ` <span class="re-updated">Updated ${updatedStr}</span>` : ''}</span>
+      <span class="section-meta">Mortgage Rates &middot; Fed Policy &middot; Jobs &middot; CPI ${liveTag}${updatedBadge}</span>
       <button class="re-refresh-btn" id="re-refresh-btn" title="Refresh live data from FRED &amp; BLS">&#8635; Refresh</button>
     </div>`;
 
@@ -1128,9 +1148,9 @@
         caUnemployment: liveData.caUnemployment,
       };
       const m = liveData.months.length > 0 ? liveData.months : D.months;
-      renderTab2WithData(e, m, true, liveData.lastUpdated);
+      renderTab2WithData(e, m, true, liveData.lastUpdated, liveData.fromCache, liveData.cacheAgeMinutes);
     } else {
-      renderTab2WithData(D.economic, D.months, false, null);
+      renderTab2WithData(D.economic, D.months, false, null, false, null);
     }
   }
 
