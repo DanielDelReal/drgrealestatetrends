@@ -2,15 +2,32 @@
  * economic.ts — tRPC router that proxies FRED JSON API and BLS Public API
  * to avoid CORS issues in the browser.
  *
+ * Caching strategy:
+ *   - All BLS + FRED data is cached in the `api_cache` DB table.
+ *   - Cache TTL: 23 hours (BLS v1 limit is 25 req/day per IP; v2 with key is 500/day).
+ *   - On cache hit (fresh): return cached data immediately, no external calls.
+ *   - On cache miss or stale: fetch all series, compute derived values, write to cache.
+ *   - On fetch failure: return stale cache if available, otherwise return empty arrays.
+ *
  * FRED JSON API (requires free API key):
  *   https://api.stlouisfed.org/fred/series/observations?series_id=<ID>&api_key=<KEY>&file_type=json
  *
  * BLS Public API v1 (no API key required, 25 req/day per IP):
  *   https://api.bls.gov/publicAPI/v1/timeseries/data/<SERIES_ID>
+ * BLS Public API v2 (registration key, 500 req/day):
+ *   https://api.bls.gov/publicAPI/v2/timeseries/data/
  */
 
+import { eq } from "drizzle-orm";
+import { getDb } from "../db";
+import { apiCache } from "../../drizzle/schema";
 import { ENV } from "../_core/env";
 import { publicProcedure, router } from "../_core/trpc";
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+const CACHE_KEY = "economic_live_data";
+const CACHE_TTL_MS = 23 * 60 * 60 * 1000; // 23 hours
 
 // ─── FRED series IDs ──────────────────────────────────────────────────────────
 const FRED_SERIES = {
@@ -18,7 +35,6 @@ const FRED_SERIES = {
   fifteenYr:  "MORTGAGE15US",  // 15-yr fixed weekly
   tenYrTreas: "DGS10",         // 10-yr Treasury daily
   fedFunds:   "FEDFUNDS",      // Fed Funds Rate monthly
-  // Note: MORTGAGE20US does not exist in FRED — 20yr is estimated as midpoint of 30yr and 15yr
 };
 
 // ─── BLS series IDs ───────────────────────────────────────────────────────────
@@ -29,24 +45,36 @@ const BLS_SERIES = {
   caUnemployment: "LASST060000000000003",  // California Unemployment Rate
 };
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 type FredObservation = { date: string; value: string };
 
-/**
- * Fetch a FRED series via the JSON API (requires API key) and return
- * the last N monthly observations, collapsing weekly/daily data to
- * the last value in each calendar month.
- */
+type EconomicData = {
+  months: string[];
+  thirtyYr: number[];
+  twentyYr: number[];
+  fifteenYr: number[];
+  tenYrTreas: number[];
+  fedFunds: number[];
+  cpi: number[];
+  jobs: number[];
+  unemployment: number[];
+  caUnemployment: number[];
+  lastUpdated: string;
+  hasApiKey: boolean;
+  twentyYrIsReal: boolean;
+  sources: Record<string, string>;
+};
+
+// ─── FRED Helpers ─────────────────────────────────────────────────────────────
+
 async function fetchFredSeries(seriesId: string, months = 15): Promise<{ date: string; value: number }[]> {
   const apiKey = ENV.fredApiKey;
 
   let url: string;
   if (apiKey) {
-    // Full FRED JSON API — supports all series including MORTGAGE20US
     url = `https://api.stlouisfed.org/fred/series/observations?series_id=${seriesId}&api_key=${apiKey}&file_type=json&sort_order=asc&observation_start=2024-01-01`;
   } else {
-    // Fallback: keyless CSV endpoint (does not support MORTGAGE20US)
     url = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${seriesId}`;
     return fetchFredCsvFallback(url, months);
   }
@@ -60,7 +88,7 @@ async function fetchFredSeries(seriesId: string, months = 15): Promise<{ date: s
   const byMonth: Map<string, number> = new Map();
   for (const obs of json.observations) {
     if (!obs.date || !obs.value || obs.value.trim() === ".") continue;
-    const monthKey = obs.date.slice(0, 7); // "YYYY-MM"
+    const monthKey = obs.date.slice(0, 7);
     byMonth.set(monthKey, parseFloat(obs.value));
   }
 
@@ -71,7 +99,6 @@ async function fetchFredSeries(seriesId: string, months = 15): Promise<{ date: s
   return sorted.map(([date, value]) => ({ date, value }));
 }
 
-/** CSV fallback for when no API key is available */
 async function fetchFredCsvFallback(url: string, months: number): Promise<{ date: string; value: number }[]> {
   const resp = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   if (!resp.ok) throw new Error(`FRED CSV HTTP ${resp.status}`);
@@ -94,11 +121,8 @@ async function fetchFredCsvFallback(url: string, months: number): Promise<{ date
   return sorted.map(([date, value]) => ({ date, value }));
 }
 
-/**
- * Fetch a BLS series and return the last N monthly observations.
- * Uses API v2 with registration key when BLS_API_KEY is set (500 req/day),
- * otherwise falls back to v1 (25 req/day per IP).
- */
+// ─── BLS Helpers ──────────────────────────────────────────────────────────────
+
 async function fetchBlsSeries(seriesId: string, months = 15): Promise<{ date: string; value: number }[]> {
   const blsKey = ENV.blsApiKey;
   const currentYear = new Date().getFullYear().toString();
@@ -108,7 +132,6 @@ async function fetchBlsSeries(seriesId: string, months = 15): Promise<{ date: st
   let fetchOpts: RequestInit;
 
   if (blsKey) {
-    // v2 API with key — POST with JSON body, 500 req/day
     url = "https://api.bls.gov/publicAPI/v2/timeseries/data/";
     fetchOpts = {
       method: "POST",
@@ -122,7 +145,6 @@ async function fetchBlsSeries(seriesId: string, months = 15): Promise<{ date: st
       signal: AbortSignal.timeout(15_000),
     };
   } else {
-    // v1 API without key — GET, 25 req/day per IP
     url = `https://api.bls.gov/publicAPI/v1/timeseries/data/${seriesId}`;
     fetchOpts = { signal: AbortSignal.timeout(10_000) };
   }
@@ -156,9 +178,8 @@ async function fetchBlsSeries(seriesId: string, months = 15): Promise<{ date: st
   }));
 }
 
-/**
- * Compute CPI YoY % from raw CPI index values.
- */
+// ─── Derived Series ───────────────────────────────────────────────────────────
+
 function computeCpiYoy(rawCpi: { date: string; value: number }[]): { date: string; value: number }[] {
   const result: { date: string; value: number }[] = [];
   for (let i = 12; i < rawCpi.length; i++) {
@@ -172,9 +193,6 @@ function computeCpiYoy(rawCpi: { date: string; value: number }[]): { date: strin
   return result;
 }
 
-/**
- * Compute MoM jobs added from total nonfarm payrolls level series.
- */
 function computeJobsAdded(payrolls: { date: string; value: number }[]): { date: string; value: number }[] {
   const result: { date: string; value: number }[] = [];
   for (let i = 1; i < payrolls.length; i++) {
@@ -186,94 +204,172 @@ function computeJobsAdded(payrolls: { date: string; value: number }[]): { date: 
   return result;
 }
 
+// ─── Cache Helpers ────────────────────────────────────────────────────────────
+
+async function readCache(): Promise<{ data: EconomicData; fetchedAt: Date } | null> {
+  try {
+    const db = await getDb();
+    if (!db) return null;
+    const rows = await db.select().from(apiCache).where(eq(apiCache.key, CACHE_KEY)).limit(1);
+    if (rows.length === 0) return null;
+    const row = rows[0];
+    return { data: JSON.parse(row.data) as EconomicData, fetchedAt: row.fetchedAt };
+  } catch (err) {
+    console.error("[economic] cache read error:", err);
+    return null;
+  }
+}
+
+async function writeCache(data: EconomicData): Promise<void> {
+  try {
+    const db = await getDb();
+    if (!db) return;
+    const serialized = JSON.stringify(data);
+    // Upsert: insert or update on duplicate key
+    await db
+      .insert(apiCache)
+      .values({ key: CACHE_KEY, data: serialized, fetchedAt: new Date() })
+      .onDuplicateKeyUpdate({ set: { data: serialized, fetchedAt: new Date() } });
+  } catch (err) {
+    console.error("[economic] cache write error:", err);
+  }
+}
+
+// ─── Live Fetch ───────────────────────────────────────────────────────────────
+
+async function fetchLiveData(): Promise<EconomicData> {
+  const hasApiKey = Boolean(ENV.fredApiKey);
+
+  const [
+    thirtyYrRaw,
+    fifteenYrRaw,
+    tenYrTreasRaw,
+    fedFundsRaw,
+    unemploymentRaw,
+    payrollsRaw,
+    cpiRaw,
+    caUnemploymentRaw,
+  ] = await Promise.allSettled([
+    fetchFredSeries(FRED_SERIES.thirtyYr, 15),
+    fetchFredSeries(FRED_SERIES.fifteenYr, 15),
+    fetchFredSeries(FRED_SERIES.tenYrTreas, 15),
+    fetchFredSeries(FRED_SERIES.fedFunds, 15),
+    fetchBlsSeries(BLS_SERIES.unemployment, 15),
+    fetchBlsSeries(BLS_SERIES.payrolls, 16),
+    fetchBlsSeries(BLS_SERIES.cpi, 27),
+    fetchBlsSeries(BLS_SERIES.caUnemployment, 15),
+  ]);
+
+  const get = <T>(r: PromiseSettledResult<T>, fallback: T): T =>
+    r.status === "fulfilled"
+      ? r.value
+      : (console.error("[economic] fetch failed:", (r as PromiseRejectedResult).reason), fallback);
+
+  const thirtyYr   = get(thirtyYrRaw, []);
+  const fifteenYr  = get(fifteenYrRaw, []);
+  const tenYrTreas = get(tenYrTreasRaw, []);
+  const fedFunds   = get(fedFundsRaw, []);
+  const unemployment   = get(unemploymentRaw, []);
+  const payrollsLevel  = get(payrollsRaw, []);
+  const cpiLevel       = get(cpiRaw, []);
+  const caUnemployment = get(caUnemploymentRaw, []);
+
+  const jobs   = computeJobsAdded(payrollsLevel).slice(-15);
+  const cpiYoy = computeCpiYoy(cpiLevel).slice(-15);
+
+  const twentyYrFinal = thirtyYr.map((r, i) => ({
+    date: r.date,
+    value: parseFloat(((r.value + (fifteenYr[i]?.value ?? r.value)) / 2).toFixed(2)),
+  }));
+
+  const baseMonths = thirtyYr.length > 0 ? thirtyYr : unemployment;
+  const months = baseMonths.map(r => {
+    const [y, m] = r.date.split("-");
+    const d = new Date(parseInt(y), parseInt(m) - 1, 1);
+    return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }).replace(" ", "-");
+  });
+
+  return {
+    months,
+    thirtyYr:      thirtyYr.map(r => r.value),
+    twentyYr:      twentyYrFinal.map(r => r.value),
+    fifteenYr:     fifteenYr.map(r => r.value),
+    tenYrTreas:    tenYrTreas.map(r => r.value),
+    fedFunds:      fedFunds.map(r => r.value),
+    cpi:           cpiYoy.map(r => r.value),
+    jobs:          jobs.map(r => r.value),
+    unemployment:  unemployment.map(r => r.value),
+    caUnemployment: caUnemployment.map(r => r.value),
+    lastUpdated: new Date().toISOString(),
+    hasApiKey,
+    twentyYrIsReal: false,
+    sources: {
+      thirtyYr:      "Freddie Mac PMMS via FRED API (MORTGAGE30US)",
+      twentyYr:      "Estimated: midpoint of 30yr and 15yr (Freddie Mac does not publish a 20yr series)",
+      fifteenYr:     "Freddie Mac PMMS via FRED API (MORTGAGE15US)",
+      tenYrTreas:    "U.S. Treasury via FRED API (DGS10)",
+      fedFunds:      "Federal Reserve via FRED API (FEDFUNDS)",
+      cpi:           "BLS CPI-U YoY % (CUUR0000SA0)",
+      jobs:          "BLS Nonfarm Payrolls MoM (CES0000000001)",
+      unemployment:  "BLS U.S. Unemployment Rate (LNS14000000)",
+      caUnemployment:"BLS California Unemployment Rate (LASST060000000000003)",
+    },
+  };
+}
+
 // ─── Router ───────────────────────────────────────────────────────────────────
 
 export const economicRouter = router({
   /**
-   * Returns all Tab 03 economic data as live values from FRED + BLS.
-   * Falls back gracefully on individual series failures.
+   * Returns all Tab 03 economic data.
+   * Cache-first strategy: returns DB cache if < 23h old.
+   * Falls back to stale cache if live fetch fails entirely.
    */
   getLiveData: publicProcedure.query(async () => {
-    const hasApiKey = Boolean(ENV.fredApiKey);
+    const cached = await readCache();
+    const now = Date.now();
 
-    const [
-      thirtyYrRaw,
-      fifteenYrRaw,
-      tenYrTreasRaw,
-      fedFundsRaw,
-      unemploymentRaw,
-      payrollsRaw,
-      cpiRaw,
-      caUnemploymentRaw,
-    ] = await Promise.allSettled([
-      fetchFredSeries(FRED_SERIES.thirtyYr, 15),
-      fetchFredSeries(FRED_SERIES.fifteenYr, 15),
-      fetchFredSeries(FRED_SERIES.tenYrTreas, 15),
-      fetchFredSeries(FRED_SERIES.fedFunds, 15),
-      fetchBlsSeries(BLS_SERIES.unemployment, 15),
-      fetchBlsSeries(BLS_SERIES.payrolls, 16),
-      fetchBlsSeries(BLS_SERIES.cpi, 27),
-      fetchBlsSeries(BLS_SERIES.caUnemployment, 15),
-    ]);
+    // Return fresh cache immediately
+    if (cached && now - cached.fetchedAt.getTime() < CACHE_TTL_MS) {
+      return cached.data;
+    }
 
-    const get = <T>(r: PromiseSettledResult<T>, fallback: T): T =>
-      r.status === "fulfilled"
-        ? r.value
-        : (console.error("[economic] fetch failed:", (r as PromiseRejectedResult).reason), fallback);
+    // Cache is stale or missing — try live fetch
+    try {
+      const fresh = await fetchLiveData();
 
-    const thirtyYr   = get(thirtyYrRaw, []);
-    const fifteenYr  = get(fifteenYrRaw, []);
-    const tenYrTreas = get(tenYrTreasRaw, []);
-    const fedFunds   = get(fedFundsRaw, []);
-    const unemployment   = get(unemploymentRaw, []);
-    const payrollsLevel  = get(payrollsRaw, []);
-    const cpiLevel       = get(cpiRaw, []);
-    const caUnemployment = get(caUnemploymentRaw, []);
+      // Only write to cache if we got meaningful data (at least mortgage rates)
+      if (fresh.thirtyYr.length > 0) {
+        await writeCache(fresh);
+        return fresh;
+      }
 
-    // Derived series
-    const jobs   = computeJobsAdded(payrollsLevel).slice(-15);
-    const cpiYoy = computeCpiYoy(cpiLevel).slice(-15);
+      // Live fetch returned empty — fall back to stale cache if available
+      if (cached) {
+        console.warn("[economic] live fetch returned empty data, serving stale cache");
+        return cached.data;
+      }
 
-    // 20yr is estimated as midpoint of 30yr and 15yr (Freddie Mac does not publish a 20yr series)
-    const twentyYrFinal = thirtyYr.map((r, i) => ({
-      date: r.date,
-      value: parseFloat(((r.value + (fifteenYr[i]?.value ?? r.value)) / 2).toFixed(2)),
-    }));
+      return fresh; // Return empty data (will show undefined in UI, but won't crash)
+    } catch (err) {
+      console.error("[economic] live fetch threw:", err);
 
-    // Build a unified month list from the most complete series
-    const baseMonths = thirtyYr.length > 0 ? thirtyYr : unemployment;
-    const months = baseMonths.map(r => {
-      const [y, m] = r.date.split("-");
-      const d = new Date(parseInt(y), parseInt(m) - 1, 1);
-      return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" }).replace(" ", "-");
-    });
+      // Return stale cache on error rather than crashing
+      if (cached) {
+        console.warn("[economic] serving stale cache due to fetch error");
+        return cached.data;
+      }
 
-    return {
-      months,
-      thirtyYr:      thirtyYr.map(r => r.value),
-      twentyYr:      twentyYrFinal.map(r => r.value),
-      fifteenYr:     fifteenYr.map(r => r.value),
-      tenYrTreas:    tenYrTreas.map(r => r.value),
-      fedFunds:      fedFunds.map(r => r.value),
-      cpi:           cpiYoy.map(r => r.value),
-      jobs:          jobs.map(r => r.value),
-      unemployment:  unemployment.map(r => r.value),
-      caUnemployment: caUnemployment.map(r => r.value),
-      // Metadata
-      lastUpdated: new Date().toISOString(),
-      hasApiKey,
-      twentyYrIsReal: false,
-      sources: {
-        thirtyYr:      "Freddie Mac PMMS via FRED API (MORTGAGE30US)",
-        twentyYr:      "Estimated: midpoint of 30yr and 15yr (Freddie Mac does not publish a 20yr series)",
-        fifteenYr:     "Freddie Mac PMMS via FRED API (MORTGAGE15US)",
-        tenYrTreas:    "U.S. Treasury via FRED API (DGS10)",
-        fedFunds:      "Federal Reserve via FRED API (FEDFUNDS)",
-        cpi:           "BLS CPI-U YoY % (CUUR0000SA0)",
-        jobs:          "BLS Nonfarm Payrolls MoM (CES0000000001)",
-        unemployment:  "BLS U.S. Unemployment Rate (LNS14000000)",
-        caUnemployment:"BLS California Unemployment Rate (LASST060000000000003)",
-      },
-    };
+      // No cache at all — return safe empty structure
+      return {
+        months: [], thirtyYr: [], twentyYr: [], fifteenYr: [],
+        tenYrTreas: [], fedFunds: [], cpi: [], jobs: [],
+        unemployment: [], caUnemployment: [],
+        lastUpdated: new Date().toISOString(),
+        hasApiKey: Boolean(ENV.fredApiKey),
+        twentyYrIsReal: false,
+        sources: {},
+      };
+    }
   }),
 });

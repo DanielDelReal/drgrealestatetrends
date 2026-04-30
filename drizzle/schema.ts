@@ -26,3 +26,20 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 // TODO: Add your tables here
+
+/**
+ * Cache table for external API responses (FRED + BLS).
+ * Each row stores one named dataset as JSON, with a timestamp for cache invalidation.
+ * key: unique identifier for the dataset (e.g. "economic_live_data")
+ * data: JSON string of the full API response
+ * fetchedAt: when the data was last fetched from the external API
+ */
+export const apiCache = mysqlTable("api_cache", {
+  id: int("id").autoincrement().primaryKey(),
+  key: varchar("key", { length: 128 }).notNull().unique(),
+  data: text("data").notNull(),
+  fetchedAt: timestamp("fetchedAt").defaultNow().notNull(),
+});
+
+export type ApiCache = typeof apiCache.$inferSelect;
+export type InsertApiCache = typeof apiCache.$inferInsert;
