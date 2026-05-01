@@ -1,6 +1,6 @@
-/*
+/* build: 2026-05-01-v3
  * Market Intelligence Tracker — app.js
- * Main application logic: tab switching, rendering all 6 tabs.
+ * Main application logic: tab switching, rendering all 9 tabs.
  * Design: Bloomberg Terminal meets Broadsheet Newspaper
  * Colors: Terracotta #B8542E (Stanislaus), Slate Blue #3A5A7C (San Joaquin)
  */
