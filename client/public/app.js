@@ -511,8 +511,8 @@
       { label: 'Pending Sales',     sArr: s.pendingSales,    jArr: j.pendingSales,    fmt: v => v },
       { label: 'New Listings',      sArr: s.newListings,     jArr: j.newListings,     fmt: v => v },
       { label: 'Mo Supply',         sArr: s.monthsSupply,    jArr: j.monthsSupply,    fmt: v => v },
-      { label: 'Median Sale Price', sArr: s.medianPrice,     jArr: j.medianPrice,     fmt: v => `$${Math.round(v/1000)}K` },
-      { label: 'Median List Price', sArr: s.medianListPrice, jArr: j.medianListPrice, fmt: v => v > 0 ? `$${Math.round(v/1000)}K` : '—' },
+      { label: 'Median Sale Price', sArr: s.medianPrice,     jArr: j.medianPrice,     fmt: v => `$${v}K` },
+      { label: 'Median List Price', sArr: s.medianListPrice, jArr: j.medianListPrice, fmt: v => v > 0 ? `$${v}K` : '—' },
       { label: 'Days on Market',    sArr: s.dom,             jArr: j.dom,             fmt: v => v },
       { label: 'SP/LP %',           sArr: s.listSale,        jArr: j.listSale,        fmt: v => `${v}%` },
     ];
