@@ -8,7 +8,7 @@
 window.MIT_CHARTS = (function () {
 
   const MONO = "'JetBrains Mono', monospace";
-  const PAD  = { top: 28, right: 18, bottom: 42, left: 48 };
+  const PAD  = { top: 28, right: 18, bottom: 52, left: 48 };
   const MONTHS = ['Jan-25','Feb-25','Mar-25','Apr-25','May-25','Jun-25','Jul-25','Aug-25','Sep-25','Oct-25','Nov-25','Dec-25','Jan-26','Feb-26','Mar-26'];
 
   const tooltip = document.getElementById('tooltip');
@@ -102,12 +102,14 @@ window.MIT_CHARTS = (function () {
       svg.appendChild(lbl);
     }
 
-    // X-axis labels
+    // X-axis labels — skip every other label when 12+ months to prevent overlap
+    const xSkip = months.length >= 12 ? 2 : 1;
     months.forEach((m, i) => {
+      if (i % xSkip !== 0 && i !== months.length - 1) return; // always show last label
       const x = xScale(i);
-      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'middle',
+      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'end',
         'font-family': MONO, 'font-size': 7.5, fill: '#A1A1AA',
-        transform: `rotate(-35, ${x}, ${H - p.bottom + 14})` });
+        transform: `rotate(-45, ${x}, ${H - p.bottom + 14})` });
       lbl.textContent = m;
       svg.appendChild(lbl);
     });
@@ -234,12 +236,14 @@ window.MIT_CHARTS = (function () {
     svg.appendChild(svgEl('line', { x1: p.left, y1: zeroY, x2: W - p.right, y2: zeroY,
       stroke: '#18181B', 'stroke-width': 1 }));
 
-    // X-axis labels
+    // X-axis labels — skip every other label when 12+ months to prevent overlap
+    const xSkipB = months.length >= 12 ? 2 : 1;
     months.forEach((m, i) => {
+      if (i % xSkipB !== 0 && i !== months.length - 1) return;
       const x = xScale(i) + (cW / months.length) / 2;
-      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'middle',
+      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'end',
         'font-family': MONO, 'font-size': 7.5, fill: '#A1A1AA',
-        transform: `rotate(-35, ${x}, ${H - p.bottom + 14})` });
+        transform: `rotate(-45, ${x}, ${H - p.bottom + 14})` });
       lbl.textContent = m;
       svg.appendChild(lbl);
     });
@@ -328,12 +332,14 @@ window.MIT_CHARTS = (function () {
       svg.appendChild(lbl);
     }
 
-    // X-axis labels
+    // X-axis labels — skip every other label when 12+ months to prevent overlap
+    const xSkipS = months.length >= 12 ? 2 : 1;
     months.forEach((m, i) => {
+      if (i % xSkipS !== 0 && i !== months.length - 1) return;
       const x = xScale(i);
-      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'middle',
+      const lbl = svgEl('text', { x, y: H - p.bottom + 14, 'text-anchor': 'end',
         'font-family': MONO, 'font-size': 7.5, fill: '#A1A1AA',
-        transform: `rotate(-35, ${x}, ${H - p.bottom + 14})` });
+        transform: `rotate(-45, ${x}, ${H - p.bottom + 14})` });
       lbl.textContent = m;
       svg.appendChild(lbl);
     });

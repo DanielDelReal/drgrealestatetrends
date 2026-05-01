@@ -441,8 +441,8 @@
       </div>`;
     })();
 
-    // Chart Grid 2x3
-    html += `<div class="chart-grid" id="cg-tab0">
+    // Chart Grid 2x3 (2 columns, 3 rows)
+    html += `<div class="chart-grid-2" id="cg-tab0">
       <div class="chart-panel">
         <div class="chart-panel-title">Median Sold Price ($K)</div>
         <div class="chart-legend">
