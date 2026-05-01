@@ -835,8 +835,9 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   font-size: 0.62rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  text-align: center;
-  padding: 7px 6px 5px;
+  text-align: center !important;
+  vertical-align: middle;
+  padding: 8px 6px 6px;
   white-space: nowrap;
   border-bottom: 1px solid rgba(255,255,255,0.15);
 }
@@ -974,6 +975,23 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
 
 .dt2-col-curr.dt2-stan-val { color: #8B3A18 !important; }
 .dt2-col-curr.dt2-sj-val   { color: #1E3D5C !important; }
+
+/* MoM trend cell coloring — green = up, red = down */
+.dt2-cell-up {
+  background: rgba(21, 128, 61, 0.10) !important;
+  color: #15803D !important;
+  font-weight: 600;
+}
+
+.dt2-cell-down {
+  background: rgba(185, 28, 28, 0.10) !important;
+  color: #B91C1C !important;
+  font-weight: 600;
+}
+
+/* Override for current-month column so highlight still wins */
+.dt2-col-curr.dt2-cell-up   { background: rgba(21, 128, 61, 0.18) !important; color: #14532D !important; }
+.dt2-col-curr.dt2-cell-down { background: rgba(185, 28, 28, 0.18) !important; color: #7F1D1D !important; }
 
 /* ─── COUNTY SECTION DIVIDER ────────────────────────────────────────────────── */
 .county-header {

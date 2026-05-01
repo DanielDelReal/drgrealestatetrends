@@ -544,15 +544,29 @@
 
     metrics.forEach((row, ri) => {
       const isAlt = ri % 2 === 1;
+
+      // Helper: get MoM trend class for a cell
+      // i=0 has no previous month, so no color
+      function trendClass(arr, i) {
+        if (!arr || i === 0) return '';
+        const curr = arr[i], prev = arr[i - 1];
+        if (curr == null || prev == null) return '';
+        if (curr > prev) return ' dt2-cell-up';
+        if (curr < prev) return ' dt2-cell-down';
+        return '';
+      }
+
       const stanCells = m.map((mo, i) => {
         const isCurr = i === nMo - 1;
         const val = row.sArr && row.sArr[i] != null ? row.fmt(row.sArr[i]) : '—';
-        return `<td class="dt2-stan-val${isCurr ? ' dt2-col-curr' : ''}">${val}</td>`;
+        const tc = trendClass(row.sArr, i);
+        return `<td class="dt2-stan-val${isCurr ? ' dt2-col-curr' : ''}${tc}">${val}</td>`;
       }).join('');
       const sjCells = m.map((mo, i) => {
         const isCurr = i === nMo - 1;
         const val = row.jArr && row.jArr[i] != null ? row.fmt(row.jArr[i]) : '—';
-        return `<td class="dt2-sj-val${isCurr ? ' dt2-col-curr' : ''}">${val}</td>`;
+        const tc = trendClass(row.jArr, i);
+        return `<td class="dt2-sj-val${isCurr ? ' dt2-col-curr' : ''}${tc}">${val}</td>`;
       }).join('');
       html += `<tr class="dt2-row${isAlt ? ' dt2-row--alt' : ''}">
         <td class="dt2-metric-cell">${row.label}</td>
