@@ -813,6 +813,122 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   z-index: 1;
 }
 
+/* ─── DT2: NEW DATA TABLE (months-as-rows, STAN/SJ column pairs) ─────────────── */
+.dt2-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  margin-bottom: 24px;
+  border-radius: 4px;
+}
+
+.dt2 {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+/* Group header row (INVENTORY, CLOSED SALES, etc.) */
+.dt2-group-row th.dt2-month-th {
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-right: 2px solid #2A2A2E;
+  vertical-align: middle;
+}
+
+.dt2-group-hdr {
+  background: var(--ink);
+  color: #ccc;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.6rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 6px 4px 4px;
+  border-right: 2px solid #2A2A2E;
+  border-bottom: 1px solid #3A3A3E;
+  white-space: nowrap;
+}
+
+/* Sub-header row (STAN / SJ labels) */
+.dt2-sub-row th.dt2-stan,
+.dt2-sub-row th.dt2-sj {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px 6px;
+  text-align: right;
+  white-space: nowrap;
+  background: var(--ink);
+}
+
+.dt2-sub-row th.dt2-stan {
+  color: #E8906A; /* terracotta tint */
+  border-right: 1px solid #2A2A2E;
+}
+
+.dt2-sub-row th.dt2-sj {
+  color: #7AAAC8; /* slate blue tint */
+  border-right: 2px solid #2A2A2E;
+}
+
+/* Body rows */
+.dt2-row td {
+  padding: 5px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--rule-light);
+  white-space: nowrap;
+}
+
+.dt2-row:nth-child(even) { background: var(--paper-alt); }
+.dt2-row:hover { background: var(--paper-warm); }
+
+/* Month label cell */
+.dt2-month-cell {
+  text-align: left !important;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.68rem;
+  color: var(--ink);
+  background: var(--paper-alt) !important;
+  border-right: 2px solid var(--rule) !important;
+  padding: 5px 12px !important;
+  white-space: nowrap;
+}
+
+/* STAN values — terracotta */
+.dt2-stan-val {
+  color: var(--stan);
+  font-weight: 600;
+  border-right: 1px solid var(--rule-light);
+}
+
+/* SJ values — slate blue */
+.dt2-sj-val {
+  color: var(--sj);
+  border-right: 2px solid var(--rule-light);
+}
+
+/* Current month row highlight */
+.dt2-row--current {
+  background: #F5F0E8 !important;
+  font-weight: 700;
+}
+
+.dt2-row--current .dt2-stan-val { color: #8B3A18; }
+.dt2-row--current .dt2-sj-val   { color: #1E3D5C; }
+
 /* ─── COUNTY SECTION DIVIDER ────────────────────────────────────────────────── */
 .county-header {
   display: flex;

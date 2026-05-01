@@ -1,5 +1,5 @@
 /* build: 2026-05-01-v3
- * Market Intelligence Tracker — app.js
+ * Market Intelligence Tracker — app.js — build v4 (dt2 table)
  * Main application logic: tab switching, rendering all 9 tabs.
  * Design: Bloomberg Terminal meets Broadsheet Newspaper
  * Colors: Terracotta #B8542E (Stanislaus), Slate Blue #3A5A7C (San Joaquin)
@@ -503,46 +503,55 @@
       </div>` : ''}
     </div>`;
 
-    // Data Table
-    html += `<div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Month</th>
-            <th>Stan Inv</th><th>SJ Inv</th>
-            <th>Stan Closed</th><th>SJ Closed</th>
-            <th>Stan Pended</th><th>SJ Pended</th>
-            <th>Stan Mo Supply</th><th>SJ Mo Supply</th>
-            <th>Stan Med $K</th><th>SJ Med $K</th>
-            <th>Stan DOM</th><th>SJ DOM</th>
-            <th>Stan SP/LP%</th><th>SJ SP/LP%</th>
-          </tr>
-        </thead>
-        <tbody>`;
-
+    // Data Table — months as rows, alternating STAN/SJ column pairs
     const maxInvS = Math.max(...s.activeInv), maxInvJ = Math.max(...j.activeInv);
     const maxClS  = Math.max(...s.closedSales), maxClJ = Math.max(...j.closedSales);
     const maxPeS  = Math.max(...s.pendingSales), maxPeJ = Math.max(...j.pendingSales);
     const maxMpS  = Math.max(...s.medianPrice), maxMpJ = Math.max(...j.medianPrice);
 
+    html += `<div class="data-table-wrap dt2-wrap">
+      <table class="data-table dt2">
+        <thead>
+          <tr class="dt2-group-row">
+            <th rowspan="2" class="dt2-month-th">MONTH</th>
+            <th colspan="2" class="dt2-group-hdr dt2-inv">INVENTORY</th>
+            <th colspan="2" class="dt2-group-hdr dt2-closed">CLOSED SALES</th>
+            <th colspan="2" class="dt2-group-hdr dt2-pended">PENDING SALES</th>
+            <th colspan="2" class="dt2-group-hdr dt2-mos">MO SUPPLY</th>
+            <th colspan="2" class="dt2-group-hdr dt2-med">MEDIAN PRICE</th>
+            <th colspan="2" class="dt2-group-hdr dt2-dom">DAYS ON MKT</th>
+            <th colspan="2" class="dt2-group-hdr dt2-splp">SP/LP %</th>
+          </tr>
+          <tr class="dt2-sub-row">
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
     m.forEach((mo, i) => {
       const isCurr = i === m.length - 1;
-      html += `<tr${isCurr ? ' style="font-weight:700;background:#F5F0E8"' : ''}>
-        <td>${mo}</td>
-        <td class="stan-cell"><div style="position:relative">${heatBar(s.activeInv[i], maxInvS, false)}</div></td>
-        <td class="sj-cell"><div style="position:relative">${heatBar(j.activeInv[i], maxInvJ, true)}</div></td>
-        <td class="stan-cell"><div style="position:relative">${heatBar(s.closedSales[i], maxClS, false)}</div></td>
-        <td class="sj-cell"><div style="position:relative">${heatBar(j.closedSales[i], maxClJ, true)}</div></td>
-        <td class="stan-cell"><div style="position:relative">${heatBar(s.pendingSales[i], maxPeS, false)}</div></td>
-        <td class="sj-cell"><div style="position:relative">${heatBar(j.pendingSales[i], maxPeJ, true)}</div></td>
-        <td class="stan-cell">${s.monthsSupply[i]}</td>
-        <td class="sj-cell">${j.monthsSupply[i]}</td>
-        <td class="stan-cell"><div style="position:relative">${heatBar(s.medianPrice[i], maxMpS, false)}</div></td>
-        <td class="sj-cell"><div style="position:relative">${heatBar(j.medianPrice[i], maxMpJ, true)}</div></td>
-        <td class="stan-cell">${s.dom[i]}</td>
-        <td class="sj-cell">${j.dom[i]}</td>
-        <td class="stan-cell">${s.listSale[i]}%</td>
-        <td class="sj-cell">${j.listSale[i]}%</td>
+      html += `<tr class="dt2-row${isCurr ? ' dt2-row--current' : ''}">
+        <td class="dt2-month-cell">${mo}</td>
+        <td class="dt2-stan-val">${s.activeInv[i]}</td>
+        <td class="dt2-sj-val">${j.activeInv[i]}</td>
+        <td class="dt2-stan-val">${s.closedSales[i]}</td>
+        <td class="dt2-sj-val">${j.closedSales[i]}</td>
+        <td class="dt2-stan-val">${s.pendingSales[i]}</td>
+        <td class="dt2-sj-val">${j.pendingSales[i]}</td>
+        <td class="dt2-stan-val">${s.monthsSupply[i]}</td>
+        <td class="dt2-sj-val">${j.monthsSupply[i]}</td>
+        <td class="dt2-stan-val">$${Math.round(s.medianPrice[i]/1000)}K</td>
+        <td class="dt2-sj-val">$${Math.round(j.medianPrice[i]/1000)}K</td>
+        <td class="dt2-stan-val">${s.dom[i]}</td>
+        <td class="dt2-sj-val">${j.dom[i]}</td>
+        <td class="dt2-stan-val">${s.listSale[i]}%</td>
+        <td class="dt2-sj-val">${j.listSale[i]}%</td>
       </tr>`;
     });
 
