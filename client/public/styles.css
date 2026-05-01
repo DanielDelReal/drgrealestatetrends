@@ -822,14 +822,40 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
 }
 
 .dt2 {
-  width: 100%;
+  width: max-content; /* let table grow as wide as needed */
   border-collapse: collapse;
   font-family: var(--font-mono);
   font-size: 0.72rem;
 }
 
-/* Group header row (INVENTORY, CLOSED SALES, etc.) */
-.dt2-group-row th.dt2-month-th {
+/* ── County spanning header row ─────────────────────────────────────────── */
+.dt2-county-hdr {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 0.62rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 7px 6px 5px;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.dt2-stan-hdr {
+  background: #B8542E; /* terracotta */
+  color: #fff;
+}
+
+.dt2-sj-hdr {
+  background: #3A5A7C; /* slate blue */
+  color: #fff;
+}
+
+/* ── Metric label column header ─────────────────────────────────────────── */
+.dt2-metric-th {
+  position: sticky;
+  left: 0;
+  z-index: 3;
   background: var(--ink);
   color: #fff;
   font-family: var(--font-ui);
@@ -837,97 +863,117 @@ details[open] .re-sources-chevron { transform: rotate(180deg); }
   font-size: 0.6rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 8px 12px;
+  padding: 6px 12px;
   text-align: left;
   white-space: nowrap;
+  min-width: 130px;
   border-right: 2px solid #2A2A2E;
   vertical-align: middle;
 }
 
-.dt2-group-hdr {
+/* ── Month column headers ───────────────────────────────────────────────── */
+.dt2-mo-hdr {
   background: var(--ink);
-  color: #ccc;
+  color: #aaa;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 0.6rem;
-  letter-spacing: 0.07em;
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
-  padding: 6px 4px 4px;
-  border-right: 2px solid #2A2A2E;
-  border-bottom: 1px solid #3A3A3E;
+  padding: 5px 4px 6px;
   white-space: nowrap;
-}
-
-/* Sub-header row (STAN / SJ labels) */
-.dt2-sub-row th.dt2-stan,
-.dt2-sub-row th.dt2-sj {
-  font-family: var(--font-ui);
-  font-weight: 700;
-  font-size: 0.58rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 8px 6px;
-  text-align: right;
-  white-space: nowrap;
-  background: var(--ink);
-}
-
-.dt2-sub-row th.dt2-stan {
-  color: #E8906A; /* terracotta tint */
+  min-width: 52px;
   border-right: 1px solid #2A2A2E;
 }
 
-.dt2-sub-row th.dt2-sj {
-  color: #7AAAC8; /* slate blue tint */
-  border-right: 2px solid #2A2A2E;
+/* Current month column header highlight */
+.dt2-mo-curr {
+  background: #5A3A1A !important;
+  color: #F5E8C8 !important;
+  font-weight: 700;
 }
 
-/* Body rows */
+/* ── Divider column ─────────────────────────────────────────────────────── */
+.dt2-divider-hdr,
+.dt2-divider-cell {
+  width: 10px;
+  min-width: 10px;
+  max-width: 10px;
+  padding: 0;
+  background: var(--ink);
+  border-left: 3px solid #2A2A2E;
+  border-right: 3px solid #2A2A2E;
+}
+
+.dt2-divider-hdr {
+  background: #1A1A1E;
+}
+
+.dt2-divider-cell {
+  background: #1A1A1E;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+/* ── Body rows ──────────────────────────────────────────────────────────── */
 .dt2-row td {
-  padding: 5px 10px;
+  padding: 5px 8px;
   text-align: right;
   border-bottom: 1px solid var(--rule-light);
+  border-right: 1px solid var(--rule-light);
   white-space: nowrap;
 }
 
-.dt2-row:nth-child(even) { background: var(--paper-alt); }
 .dt2-row:hover { background: var(--paper-warm); }
 
-/* Month label cell */
-.dt2-month-cell {
+/* Alternating row background */
+.dt2-row--alt { background: var(--paper-alt); }
+
+/* ── Metric label cell (sticky left) ───────────────────────────────────── */
+.dt2-metric-cell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
   text-align: left !important;
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--ink);
-  background: var(--paper-alt) !important;
+  background: var(--paper-alt);
   border-right: 2px solid var(--rule) !important;
   padding: 5px 12px !important;
   white-space: nowrap;
+  min-width: 130px;
 }
 
+.dt2-row--alt .dt2-metric-cell {
+  background: var(--paper-alt);
+}
+
+.dt2-row:not(.dt2-row--alt) .dt2-metric-cell {
+  background: var(--paper);
+}
+
+/* ── Data value cells ───────────────────────────────────────────────────── */
 /* STAN values — terracotta */
 .dt2-stan-val {
   color: var(--stan);
   font-weight: 600;
-  border-right: 1px solid var(--rule-light);
 }
 
 /* SJ values — slate blue */
 .dt2-sj-val {
   color: var(--sj);
-  border-right: 2px solid var(--rule-light);
 }
 
-/* Current month row highlight */
-.dt2-row--current {
+/* Current month column highlight */
+.dt2-col-curr {
   background: #F5F0E8 !important;
   font-weight: 700;
 }
 
-.dt2-row--current .dt2-stan-val { color: #8B3A18; }
-.dt2-row--current .dt2-sj-val   { color: #1E3D5C; }
+.dt2-col-curr.dt2-stan-val { color: #8B3A18 !important; }
+.dt2-col-curr.dt2-sj-val   { color: #1E3D5C !important; }
 
 /* ─── COUNTY SECTION DIVIDER ────────────────────────────────────────────────── */
 .county-header {

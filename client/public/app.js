@@ -503,55 +503,62 @@
       </div>` : ''}
     </div>`;
 
-    // Data Table — months as rows, alternating STAN/SJ column pairs
-    const maxInvS = Math.max(...s.activeInv), maxInvJ = Math.max(...j.activeInv);
-    const maxClS  = Math.max(...s.closedSales), maxClJ = Math.max(...j.closedSales);
-    const maxPeS  = Math.max(...s.pendingSales), maxPeJ = Math.max(...j.pendingSales);
-    const maxMpS  = Math.max(...s.medianPrice), maxMpJ = Math.max(...j.medianPrice);
+    // Data Table — metrics as rows, months as columns, STANISLAUS left / SAN JOAQUIN right
+    // Rows: Inventory, Closed Sales, Pending Sales, New Listings, Mo Supply, Median Sale Price, Median List Price, Days on Market, SP/LP%
+    const metrics = [
+      { label: 'Inventory',         sArr: s.activeInv,       jArr: j.activeInv,       fmt: v => v },
+      { label: 'Closed Sales',      sArr: s.closedSales,     jArr: j.closedSales,     fmt: v => v },
+      { label: 'Pending Sales',     sArr: s.pendingSales,    jArr: j.pendingSales,    fmt: v => v },
+      { label: 'New Listings',      sArr: s.newListings,     jArr: j.newListings,     fmt: v => v },
+      { label: 'Mo Supply',         sArr: s.monthsSupply,    jArr: j.monthsSupply,    fmt: v => v },
+      { label: 'Median Sale Price', sArr: s.medianPrice,     jArr: j.medianPrice,     fmt: v => `$${Math.round(v/1000)}K` },
+      { label: 'Median List Price', sArr: s.medianListPrice, jArr: j.medianListPrice, fmt: v => v > 0 ? `$${Math.round(v/1000)}K` : '—' },
+      { label: 'Days on Market',    sArr: s.dom,             jArr: j.dom,             fmt: v => v },
+      { label: 'SP/LP %',           sArr: s.listSale,        jArr: j.listSale,        fmt: v => `${v}%` },
+    ];
+    const nMo = m.length;
+
+    // Build header: METRIC label col | STANISLAUS months... | divider | SAN JOAQUIN months...
+    const moHeaders = m.map((mo, i) => {
+      const isCurr = i === nMo - 1;
+      return `<th class="dt2-mo-hdr${isCurr ? ' dt2-mo-curr' : ''}">${mo}</th>`;
+    }).join('');
 
     html += `<div class="data-table-wrap dt2-wrap">
       <table class="data-table dt2">
         <thead>
-          <tr class="dt2-group-row">
-            <th rowspan="2" class="dt2-month-th">MONTH</th>
-            <th colspan="2" class="dt2-group-hdr dt2-inv">INVENTORY</th>
-            <th colspan="2" class="dt2-group-hdr dt2-closed">CLOSED SALES</th>
-            <th colspan="2" class="dt2-group-hdr dt2-pended">PENDING SALES</th>
-            <th colspan="2" class="dt2-group-hdr dt2-mos">MO SUPPLY</th>
-            <th colspan="2" class="dt2-group-hdr dt2-med">MEDIAN PRICE</th>
-            <th colspan="2" class="dt2-group-hdr dt2-dom">DAYS ON MKT</th>
-            <th colspan="2" class="dt2-group-hdr dt2-splp">SP/LP %</th>
+          <tr>
+            <th class="dt2-metric-th">METRIC</th>
+            <th colspan="${nMo}" class="dt2-county-hdr dt2-stan-hdr">STANISLAUS COUNTY</th>
+            <th class="dt2-divider-hdr"></th>
+            <th colspan="${nMo}" class="dt2-county-hdr dt2-sj-hdr">SAN JOAQUIN COUNTY</th>
           </tr>
-          <tr class="dt2-sub-row">
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
-            <th class="dt2-stan">STAN</th><th class="dt2-sj">SJ</th>
+          <tr>
+            <th class="dt2-metric-th"></th>
+            ${moHeaders}
+            <th class="dt2-divider-hdr"></th>
+            ${moHeaders}
           </tr>
         </thead>
         <tbody>`;
 
-    m.forEach((mo, i) => {
-      const isCurr = i === m.length - 1;
-      html += `<tr class="dt2-row${isCurr ? ' dt2-row--current' : ''}">
-        <td class="dt2-month-cell">${mo}</td>
-        <td class="dt2-stan-val">${s.activeInv[i]}</td>
-        <td class="dt2-sj-val">${j.activeInv[i]}</td>
-        <td class="dt2-stan-val">${s.closedSales[i]}</td>
-        <td class="dt2-sj-val">${j.closedSales[i]}</td>
-        <td class="dt2-stan-val">${s.pendingSales[i]}</td>
-        <td class="dt2-sj-val">${j.pendingSales[i]}</td>
-        <td class="dt2-stan-val">${s.monthsSupply[i]}</td>
-        <td class="dt2-sj-val">${j.monthsSupply[i]}</td>
-        <td class="dt2-stan-val">$${Math.round(s.medianPrice[i]/1000)}K</td>
-        <td class="dt2-sj-val">$${Math.round(j.medianPrice[i]/1000)}K</td>
-        <td class="dt2-stan-val">${s.dom[i]}</td>
-        <td class="dt2-sj-val">${j.dom[i]}</td>
-        <td class="dt2-stan-val">${s.listSale[i]}%</td>
-        <td class="dt2-sj-val">${j.listSale[i]}%</td>
+    metrics.forEach((row, ri) => {
+      const isAlt = ri % 2 === 1;
+      const stanCells = m.map((mo, i) => {
+        const isCurr = i === nMo - 1;
+        const val = row.sArr && row.sArr[i] != null ? row.fmt(row.sArr[i]) : '—';
+        return `<td class="dt2-stan-val${isCurr ? ' dt2-col-curr' : ''}">${val}</td>`;
+      }).join('');
+      const sjCells = m.map((mo, i) => {
+        const isCurr = i === nMo - 1;
+        const val = row.jArr && row.jArr[i] != null ? row.fmt(row.jArr[i]) : '—';
+        return `<td class="dt2-sj-val${isCurr ? ' dt2-col-curr' : ''}">${val}</td>`;
+      }).join('');
+      html += `<tr class="dt2-row${isAlt ? ' dt2-row--alt' : ''}">
+        <td class="dt2-metric-cell">${row.label}</td>
+        ${stanCells}
+        <td class="dt2-divider-cell"></td>
+        ${sjCells}
       </tr>`;
     });
 
