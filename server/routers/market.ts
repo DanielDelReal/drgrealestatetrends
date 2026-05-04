@@ -187,13 +187,8 @@ export const marketRouter = router({
       };
     } catch (err) {
       console.error("[market] Redfin fetch failed:", err);
-      return {
-        months: [] as string[],
-        stanislaus: { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[], newListings:[] as number[], listSale:[] as number[], priceDrop:[] as number[], soldAboveList:[] as number[], medianListPrice:[] as number[] },
-        sanJoaquin:  { medianPrice:[] as number[], activeInv:[] as number[], monthsSupply:[] as number[], dom:[] as number[], closedSales:[] as number[], pendingSales:[] as number[], newListings:[] as number[], listSale:[] as number[], priceDrop:[] as number[], soldAboveList:[] as number[], medianListPrice:[] as number[] },
-        lastUpdated: null as string | null,
-        source: null as string | null,
-      };
+      // Return null so the client knows to fall back to static data entirely
+      return null;
     }
   }),
 });

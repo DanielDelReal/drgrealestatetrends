@@ -676,7 +676,8 @@
       liveData = marketResult.value;
       isLive = true;
     } else {
-      console.warn('[Tab01] Live market data fetch failed, using static fallback');
+      console.warn('[Tab01] Live market data unavailable, using static fallback');
+      liveData = null; // ensure we always use static fallback cleanly
     }
 
     if (zhviResult.status === 'fulfilled' && zhviResult.value?.months?.length > 0) {
