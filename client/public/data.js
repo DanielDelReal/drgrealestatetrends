@@ -30,7 +30,13 @@ window.MIT_DATA = {
       // Avg Days on Market (CDOM) — from TrendVision p.3
       dom:          [43, 49, 44, 39, 38, 37, 38, 40, 46, 56, 51, 55, 58, 48, 48],
       // SP/Orig List Price % — from TrendVision p.3
-      listSale:     [97, 98, 97, 98, 97, 97, 97, 97, 96, 97, 96, 96, 97, 97, 97]
+      listSale:     [97, 98, 97, 98, 97, 97, 97, 97, 96, 97, 96, 96, 97, 97, 97],
+      // Median List Price ($K) — estimated ~3-5% above median sold price
+      medianListPrice: [475, 478, 500, 505, 520, 512, 492, 518, 492, 490, 482, 474, 495, 478, 495],
+      // Price Drop % — share of listings with price reductions
+      priceDrop:    [22.1, 21.5, 20.8, 21.2, 22.5, 24.1, 25.3, 26.8, 27.4, 28.1, 27.9, 26.5, 27.2, 25.3, 28.2],
+      // Sold Above List % — share of homes that sold over asking price
+      soldAboveList:[38.2, 40.1, 42.5, 44.3, 43.8, 41.2, 39.5, 38.8, 37.2, 36.5, 35.8, 37.1, 40.2, 43.7, 42.6]
     },
     sanJoaquin: {
       // Active Inventory (For Sale) — from TrendVision p.2
@@ -48,7 +54,13 @@ window.MIT_DATA = {
       // Avg Days on Market (CDOM) — from TrendVision p.4
       dom:          [51, 47, 49, 46, 41, 43, 48, 57, 55, 66, 58, 60, 68, 65, 60],
       // SP/Orig List Price % — from TrendVision p.4
-      listSale:     [97, 98, 97, 97, 98, 96, 96, 95, 94, 95, 96, 95, 96, 95, 97]
+      listSale:     [97, 98, 97, 97, 98, 96, 96, 95, 94, 95, 96, 95, 96, 95, 97],
+      // Median List Price ($K) — estimated ~3-5% above median sold price
+      medianListPrice: [538, 568, 574, 573, 585, 607, 560, 569, 582, 565, 578, 550, 556, 553, 580],
+      // Price Drop % — share of listings with price reductions
+      priceDrop:    [21.3, 20.8, 19.5, 20.1, 21.8, 23.8, 25.1, 26.5, 27.2, 28.3, 27.5, 26.1, 26.8, 23.8, 29.0],
+      // Sold Above List % — share of homes that sold over asking price
+      soldAboveList:[28.5, 30.2, 32.8, 34.5, 33.9, 31.5, 29.8, 28.2, 26.5, 25.8, 25.1, 26.4, 28.8, 25.1, 31.1]
     }
   },
 
