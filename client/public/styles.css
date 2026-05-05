@@ -100,17 +100,17 @@ body {
 /* ─── TAB RAIL ──────────────────────────────────────────────────────────────── */
 .tab-rail {
   display: flex;
-  flex-wrap: nowrap;  /* keep all 9 tabs on one row — scroll horizontally if needed */
+  flex-wrap: wrap;
   background: #111113;
   border-top: 1px solid #2A2A2E;
-  overflow-x: auto;
-  overflow-y: visible;
-  scrollbar-width: thin;
-  scrollbar-color: #3A3A3E #111113;
+  overflow: visible;
 }
-.tab-rail::-webkit-scrollbar { height: 3px; }
-.tab-rail::-webkit-scrollbar-track { background: #111113; }
-.tab-rail::-webkit-scrollbar-thumb { background: #3A3A3E; }
+/* forces a line break in the flex tab rail — tabs after this start on a new row */
+.tab-row-break {
+  flex-basis: 100%;
+  height: 0;
+  border-top: 1px solid #2A2A2E;
+}
 
 .tab-btn {
   font-family: var(--font-ui);
