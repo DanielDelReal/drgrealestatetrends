@@ -650,12 +650,14 @@
       <div class="re-skeleton-charts"></div>
     </div>`;
 
-    // Fetch market data and ZHVI in parallel for faster load
+    // Fetch market data first (fast ~1s), render immediately
+    // Then fetch ZHVI separately (slow, can timeout) and update chart when ready
     let liveData = null;
     let isLive = false;
     let zhviData = null;
 
-    const [marketResult, zhviResult] = await Promise.allSettled([
+    // Step 1: Fetch market data with a short timeout — render as soon as it's ready
+    const marketResult = await Promise.race([
       fetch('/api/trpc/market.getLiveData?batch=1&input=%7B%7D', { credentials: 'include' })
         .then(r => r.ok ? r.json() : null)
         .then(json => {
@@ -663,29 +665,18 @@
           const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
           return raw?.json ?? raw;
         }),
-      fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
-        .then(r => r.ok ? r.json() : null)
-        .then(json => {
-          if (!json) return null;
-          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
-          return raw?.json ?? raw;
-        })
+      new Promise(resolve => setTimeout(() => resolve(null), 8000)) // 8s timeout
     ]);
 
-    if (marketResult.status === 'fulfilled' && marketResult.value?.months?.length > 0) {
-      liveData = marketResult.value;
+    if (marketResult?.months?.length > 0) {
+      liveData = marketResult;
       isLive = true;
     } else {
       console.warn('[Tab01] Live market data unavailable, using static fallback');
-      liveData = null; // ensure we always use static fallback cleanly
+      liveData = null;
     }
 
-    if (zhviResult.status === 'fulfilled' && zhviResult.value?.months?.length > 0) {
-      zhviData = zhviResult.value;
-    } else {
-      console.warn('[Tab01] ZHVI fetch failed, skipping chart');
-    }
-
+    // Step 2: Render immediately with market data (no waiting for ZHVI)
     if (liveData) {
       // Merge live Redfin data with static data
       // Use live newListings and listSale if available, else fall back to static
@@ -710,9 +701,43 @@
         medianListPrice: liveOrStatic(liveData.sanJoaquin.medianListPrice, D.market.sanJoaquin.medianListPrice || []),
       };
       const m = liveData.months;
-      renderTab0WithData(s, j, m, true, liveData.lastUpdated, zhviData);
+      renderTab0WithData(s, j, m, true, liveData.lastUpdated, null); // render immediately without ZHVI
+      // Step 3: Fetch ZHVI in background and update chart when ready (won't block render)
+      fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (!json) return;
+          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+          const zhvi = raw?.json ?? raw;
+          if (zhvi?.months?.length > 0 && document.getElementById('ch-zhvi')) {
+            C.lineChart(document.getElementById('ch-zhvi'), {
+              series: [
+                { label: 'Stanislaus ZHVI', data: zhvi.stanislaus, color: STAN_COLOR },
+                { label: 'San Joaquin ZHVI', data: zhvi.sanJoaquin, color: SJ_COLOR }
+              ], fmt: '$K', height: 165, months: zhvi.months
+            });
+          }
+        })
+        .catch(() => {}); // ZHVI failure is silent — chart stays hidden
     } else {
-      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null, zhviData);
+      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null, null);
+      // Also try ZHVI in background for static fallback
+      fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
+        .then(r => r.ok ? r.json() : null)
+        .then(json => {
+          if (!json) return;
+          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
+          const zhvi = raw?.json ?? raw;
+          if (zhvi?.months?.length > 0 && document.getElementById('ch-zhvi')) {
+            C.lineChart(document.getElementById('ch-zhvi'), {
+              series: [
+                { label: 'Stanislaus ZHVI', data: zhvi.stanislaus, color: STAN_COLOR },
+                { label: 'San Joaquin ZHVI', data: zhvi.sanJoaquin, color: SJ_COLOR }
+              ], fmt: '$K', height: 165, months: zhvi.months
+            });
+          }
+        })
+        .catch(() => {});
     }
   }
 
