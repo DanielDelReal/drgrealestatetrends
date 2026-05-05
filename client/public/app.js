@@ -141,23 +141,26 @@
     const lsrSym = lsrDiff > 0 ? '▲' : lsrDiff < 0 ? '▼' : '—';
     const lsrDiffFmt = `${lsrSym} ${Math.abs(lsrDiff)}pp`;
 
-    const pdrop = parseFloat(last(data.priceDrop || []).toFixed(1));
-    const pdropPrev = parseFloat(prev(data.priceDrop || []).toFixed(1));
+    const _pdropArr = (data.priceDrop && data.priceDrop.length >= 2) ? data.priceDrop : [0, 0];
+    const pdrop = parseFloat(last(_pdropArr).toFixed(1));
+    const pdropPrev = parseFloat(prev(_pdropArr).toFixed(1));
     const pdropDiff = parseFloat((pdrop - pdropPrev).toFixed(1));
     // Price drops rising = bearish (red), falling = bullish (green)
     const pdropDir = pdropDiff > 0 ? 'down' : pdropDiff < 0 ? 'up' : 'flat';
     const pdropSym = pdropDiff > 0 ? '▲' : pdropDiff < 0 ? '▼' : '—';
     const pdropDiffFmt = `${pdropSym} ${Math.abs(pdropDiff)}pp MoM`;
 
-    const sal = parseFloat(last(data.soldAboveList || []).toFixed(1));
-    const salPrev = parseFloat(prev(data.soldAboveList || []).toFixed(1));
+    const _salArr = (data.soldAboveList && data.soldAboveList.length >= 2) ? data.soldAboveList : [0, 0];
+    const sal = parseFloat(last(_salArr).toFixed(1));
+    const salPrev = parseFloat(prev(_salArr).toFixed(1));
     const salDiff = parseFloat((sal - salPrev).toFixed(1));
     const salDir = salDiff > 0 ? 'up' : salDiff < 0 ? 'down' : 'flat';
     const salSym = salDiff > 0 ? '▲' : salDiff < 0 ? '▼' : '—';
     const salDiffFmt = `${salSym} ${Math.abs(salDiff)}pp MoM`;
 
-    const mlp = last(data.medianListPrice || []);
-    const mlpPrev = prev(data.medianListPrice || []);
+    const _mlpArr = (data.medianListPrice && data.medianListPrice.length >= 2) ? data.medianListPrice : [0, 0];
+    const mlp = last(_mlpArr);
+    const mlpPrev = prev(_mlpArr);
     const mlpDiff = mlp - mlpPrev;
     const mlpDir = mlpDiff > 0 ? 'up' : mlpDiff < 0 ? 'down' : 'flat';
     const mlpSym = mlpDiff > 0 ? '▲' : mlpDiff < 0 ? '▼' : '—';
@@ -643,21 +646,13 @@
   }
 
   async function renderTab0() {
-    // Show skeleton while loading
-    app.innerHTML = `<div class="re-loading-skeleton">
-      <div class="re-skeleton-header"></div>
-      <div class="re-skeleton-kpi-bar"><div class="re-skeleton-kpi"></div><div class="re-skeleton-kpi"></div></div>
-      <div class="re-skeleton-charts"></div>
-    </div>`;
+    // STEP 1: Render static data IMMEDIATELY — no skeleton, no waiting for API
+    // This guarantees the page always shows data even if the live API is rate-limited or down
+    renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null, null);
 
-    // Fetch market data first (fast ~1s), render immediately
-    // Then fetch ZHVI separately (slow, can timeout) and update chart when ready
-    let liveData = null;
-    let isLive = false;
-    let zhviData = null;
-
-    // Step 1: Fetch market data with a short timeout — render as soon as it's ready
-    const marketResult = await Promise.race([
+    // STEP 2: Try to fetch live data in background — update if successful
+    // Use a short timeout so a rate-limited or slow API doesn't cause a stale re-render
+    Promise.race([
       fetch('/api/trpc/market.getLiveData?batch=1&input=%7B%7D', { credentials: 'include' })
         .then(r => r.ok ? r.json() : null)
         .then(json => {
@@ -665,28 +660,16 @@
           const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
           return raw?.json ?? raw;
         }),
-      new Promise(resolve => setTimeout(() => resolve(null), 8000)) // 8s timeout
-    ]);
-
-    if (marketResult?.months?.length > 0) {
-      liveData = marketResult;
-      isLive = true;
-    } else {
-      console.warn('[Tab01] Live market data unavailable, using static fallback');
-      liveData = null;
-    }
-
-    // Step 2: Render immediately with market data (no waiting for ZHVI)
-    if (liveData) {
-      // Merge live Redfin data with static data
-      // Use live newListings and listSale if available, else fall back to static
+      new Promise(resolve => setTimeout(() => resolve(null), 8000))
+    ]).then(liveData => {
+      if (!liveData?.months?.length) return; // API unavailable — keep static render
       const liveOrStatic = (liveArr, staticArr) =>
         (liveArr && liveArr.length > 0) ? liveArr : (staticArr || []);
       const s = {
         ...D.market.stanislaus,
         ...liveData.stanislaus,
-        newListings:   liveOrStatic(liveData.stanislaus.newListings,   D.market.stanislaus.newListings),
-        listSale:      liveOrStatic(liveData.stanislaus.listSale,      D.market.stanislaus.listSale),
+        newListings:     liveOrStatic(liveData.stanislaus.newListings,     D.market.stanislaus.newListings),
+        listSale:        liveOrStatic(liveData.stanislaus.listSale,        D.market.stanislaus.listSale),
         priceDrop:       liveOrStatic(liveData.stanislaus.priceDrop,       D.market.stanislaus.priceDrop),
         soldAboveList:   liveOrStatic(liveData.stanislaus.soldAboveList,   D.market.stanislaus.soldAboveList),
         medianListPrice: liveOrStatic(liveData.stanislaus.medianListPrice, D.market.stanislaus.medianListPrice || []),
@@ -700,28 +683,8 @@
         soldAboveList:   liveOrStatic(liveData.sanJoaquin.soldAboveList,   D.market.sanJoaquin.soldAboveList),
         medianListPrice: liveOrStatic(liveData.sanJoaquin.medianListPrice, D.market.sanJoaquin.medianListPrice || []),
       };
-      const m = liveData.months;
-      renderTab0WithData(s, j, m, true, liveData.lastUpdated, null); // render immediately without ZHVI
-      // Step 3: Fetch ZHVI in background and update chart when ready (won't block render)
-      fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
-        .then(r => r.ok ? r.json() : null)
-        .then(json => {
-          if (!json) return;
-          const raw = Array.isArray(json) ? json[0]?.result?.data : json?.result?.data;
-          const zhvi = raw?.json ?? raw;
-          if (zhvi?.months?.length > 0 && document.getElementById('ch-zhvi')) {
-            C.lineChart(document.getElementById('ch-zhvi'), {
-              series: [
-                { label: 'Stanislaus ZHVI', data: zhvi.stanislaus, color: STAN_COLOR },
-                { label: 'San Joaquin ZHVI', data: zhvi.sanJoaquin, color: SJ_COLOR }
-              ], fmt: '$K', height: 165, months: zhvi.months
-            });
-          }
-        })
-        .catch(() => {}); // ZHVI failure is silent — chart stays hidden
-    } else {
-      renderTab0WithData(D.market.stanislaus, D.market.sanJoaquin, D.months, false, null, null);
-      // Also try ZHVI in background for static fallback
+      renderTab0WithData(s, j, liveData.months, true, liveData.lastUpdated, null);
+      // STEP 3: Try ZHVI in background after live data rendered
       fetch('/api/trpc/zillow.getZhvi?batch=1&input=%7B%7D', { credentials: 'include' })
         .then(r => r.ok ? r.json() : null)
         .then(json => {
@@ -738,7 +701,7 @@
           }
         })
         .catch(() => {});
-    }
+    }).catch(() => {}); // Any API error — static render already showing, nothing to do
   }
 
   // ─── TAB 2: DISTRESSED PIPELINE ─────────────────────────────────────────────

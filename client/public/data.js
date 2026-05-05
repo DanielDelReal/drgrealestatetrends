@@ -717,7 +717,7 @@ window.MIT_DATA = {
 };
 
 // ─── TAB 09: MULTIFAMILY TRANSACTION TRENDS ───────────────────────────────────
-MIT_DATA.mfTransactions = {
+window.MIT_DATA.mfTransactions = {
   years: [2020, 2021, 2022, 2023, 2024, 2025, 2026],
 
   stanislaus: {
@@ -838,7 +838,7 @@ MIT_DATA.mfTransactions = {
 //   4. Loan Vintage Exposure (2021-22 peak = highest reset risk): +20 HIGH, +10 MEDIUM, 0 LOW
 //   5. Supply Pressure (pipeline % of inventory): +20 if >5%, 0 if <2%
 // Score 70-100 = STRONG OPPORTUNITY, 40-69 = MONITOR, 0-39 = STABLE/PASS
-MIT_DATA.distressedScreener = {
+window.MIT_DATA.distressedScreener = {
   debtCostMid: 6.0,  // midpoint of 5.5–6.5% refi rate range
   scoreThresholds: { strong: 60, monitor: 35 },
   cities: [
